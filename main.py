@@ -5,11 +5,13 @@ from fastapi.responses import FileResponse
 from app.database import SessionLocal, engine
 from app.routers import auth, incidencias, admin, websocket, fotos, perfil, notificaciones, huesped
 from app.auth import hash_password
+from app.latido import latir
 from app.migrar import migrar
 from app.models.models import Usuario, RolEnum
 from app.notifications import init_firebase
 from sqlalchemy.exc import IntegrityError
 from contextlib import asynccontextmanager
+import asyncio
 import os
 import secrets
 
@@ -42,7 +44,9 @@ async def al_arrancar(_app: FastAPI):
     migrar(engine)
     init_firebase()
     crear_admin_inicial()
+    latido = asyncio.create_task(latir())
     yield
+    latido.cancel()
 
 
 app = FastAPI(title="Hotel Demo", version="2.0.0", docs_url="/docs", lifespan=al_arrancar)
