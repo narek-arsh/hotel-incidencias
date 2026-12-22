@@ -17,8 +17,10 @@ async function cargarHabitaciones() {
   } catch { l.innerHTML = '<div class="empty">Error de conexión.</div>'; }
 }
 
+function enlaceHuesped(tok) { return `${API}/h/${tok}`; }
+
 function verQR(tok, numero) {
-  const url = `${API}/h/${tok}`;
+  const url = enlaceHuesped(tok);
   const html = `
     <div class="sheet-title">QR Hab. ${esc(numero)}<button class="sheet-close" onclick="closeSheet('sheet-qr')">×</button></div>
     <div style="text-align:center;padding:20px 0">

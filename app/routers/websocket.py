@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
 from app.auth import get_current_user
-from app.database import SessionLocal
+from app.database import nueva_sesion
 from app.websocket_manager import manager
 
 router = APIRouter()
@@ -12,7 +12,7 @@ ESPERA_TOKEN_SEG = 10
 
 
 def _comprobar(token: str) -> None:
-    with SessionLocal() as db:
+    with nueva_sesion() as db:
         get_current_user(token, db)
 
 

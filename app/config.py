@@ -23,6 +23,9 @@ def _url_base_de_datos() -> str:
 
 DATABASE_URL = _url_base_de_datos()
 
+# Demo pública sin contraseñas (app/demo.py). Nunca en un hotel de verdad.
+MODO_DEMO = os.environ.get("MODO_DEMO", "").strip() == "1"
+
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError(

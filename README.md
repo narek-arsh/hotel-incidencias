@@ -38,6 +38,8 @@ Abre `http://localhost:8000`. En el primer arranque se crea el usuario `admin` y
 
 **Notificaciones al móvil (opcional).** Hacen falta tus propios datos de Firebase: la cuenta de servicio en `FIREBASE_CREDENTIALS_JSON` y, en `pwa/js/panel/notificaciones.js` y `pwa/firebase-messaging-sw.js`, los valores de la web de tu proyecto en lugar de los que empiezan por `TU_`. Mientras no estén, el botón de activar avisa de que falta configurarlo y el resto de la aplicación funciona igual.
 
+**Modo demo (opcional).** Con `MODO_DEMO=1` se entra eligiendo un perfil, sin contraseña, y cada visitante tiene su propio hotel ficticio: un archivo SQLite aparte que se borra tras 30 minutos sin uso (`app/demo.py`). No usa la base de `DATABASE_URL`, ni Cloudinary, ni Firebase, ni el traductor. Las demos se pierden al reiniciar y hace falta una sola instancia. No lo actives en un hotel de verdad.
+
 **Pruebas:** `pip install -r requirements-dev.txt` y `python -m unittest -v`. Parte de ellas abre la web en un navegador (Playwright) y la usa como una persona: sirve el Chrome o Edge del equipo, o `python -m playwright install chromium`. Usan una base de datos temporal y cubren acceso y permisos, el flujo del huésped, la asignación, los cambios de estado, el límite de peticiones y las migraciones. Por defecto van con SQLite; con `TEST_DATABASE_URL` apuntando a un servidor PostgreSQL crean allí una base nueva y la borran al terminar. En GitHub se pasan en las dos. Una de ellas también comprueba que no se cuele ninguna clave ni dirección real en el repositorio.
 
 **Límites (es un prototipo)**
@@ -85,6 +87,8 @@ Open `http://localhost:8000`. On first start the `admin` user is created and **i
 
 **Mobile notifications (optional).** You need your own Firebase details: the service account in `FIREBASE_CREDENTIALS_JSON` and, in `pwa/js/panel/notificaciones.js` and `pwa/firebase-messaging-sw.js`, your project's web values in place of the ones starting with `TU_`. Until then the enable button says it is not configured and the rest of the app works the same.
 
+**Demo mode (optional).** With `MODO_DEMO=1` visitors pick a role and get in without a password, and each one has their own fictional hotel: a separate SQLite file, deleted after 30 minutes without use (`app/demo.py`). It does not use the `DATABASE_URL` database, Cloudinary, Firebase or the translator. Demos are lost on restart and it needs a single instance. Do not enable it for a real hotel.
+
 **Tests:** `pip install -r requirements-dev.txt` and `python -m unittest -v`. Some of them open the site in a browser (Playwright) and use it as a person would: your own Chrome or Edge will do, or `python -m playwright install chromium`. They use a temporary database and cover access and permissions, the guest flow, assignment, status changes, the rate limit and the migrations. They run on SQLite by default; with `TEST_DATABASE_URL` pointing to a PostgreSQL server they create a new database there and drop it at the end. On GitHub they run on both. One of them also checks that no real key or address slips into the repository.
 
 **Limits (this is a prototype)**
@@ -131,6 +135,8 @@ Abre `http://localhost:8000`. No primeiro arranque é criado o utilizador `admin
 **Base de dados.** No arranque são aplicadas automaticamente as migrações pendentes (pasta `migraciones/`). Se alterares os modelos, cria uma nova com `python -m alembic revision --autogenerate -m "o que muda"` e revê-a.
 
 **Notificações no telemóvel (opcional).** São precisos os teus próprios dados do Firebase: a conta de serviço em `FIREBASE_CREDENTIALS_JSON` e, em `pwa/js/panel/notificaciones.js` e `pwa/firebase-messaging-sw.js`, os valores web do teu projeto no lugar dos que começam por `TU_`. Enquanto não estiverem, o botão de ativar avisa que falta configurar e o resto da aplicação funciona igual.
+
+**Modo demo (opcional).** Com `MODO_DEMO=1` entra-se escolhendo um perfil, sem palavra-passe, e cada visitante tem o seu próprio hotel fictício: um ficheiro SQLite à parte que é apagado após 30 minutos sem uso (`app/demo.py`). Não usa a base de `DATABASE_URL`, nem o Cloudinary, nem o Firebase, nem o tradutor. As demos perdem-se ao reiniciar e é precisa uma única instância. Não o ative num hotel real.
 
 **Testes:** `pip install -r requirements-dev.txt` e `python -m unittest -v`. Alguns abrem o site num navegador (Playwright) e usam-no como uma pessoa: serve o Chrome ou o Edge do computador, ou `python -m playwright install chromium`. Usam uma base de dados temporária e cobrem acesso e permissões, o fluxo do hóspede, a atribuição, as mudanças de estado, o limite de pedidos e as migrações. Por defeito usam SQLite; com `TEST_DATABASE_URL` a apontar para um servidor PostgreSQL criam lá uma base nova e apagam-na no fim. No GitHub correm nas duas. Um deles verifica também que nenhuma chave ou morada real fica no repositório.
 

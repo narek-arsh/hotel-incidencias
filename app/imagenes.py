@@ -13,6 +13,8 @@ from fastapi import HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from PIL import Image, ImageOps
 
+from app.config import MODO_DEMO
+
 FORMATOS = ("JPEG", "PNG", "WEBP")  # sin SVG: es texto y puede llevar código
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PIXELES = 60_000_000  # un archivo pequeño puede ocupar gigas al abrirlo
@@ -46,6 +48,9 @@ async def leer_foto(file: UploadFile) -> bytes:
 
 async def guardar_foto(contenido: bytes, incidencia_id: int) -> str:
     """Sube la foto ya limpia a Cloudinary y devuelve su dirección."""
+    if MODO_DEMO:
+        from app.demo import guardar_foto as guardar_en_demo
+        return await run_in_threadpool(guardar_en_demo, contenido)
     try:
         resultado = await run_in_threadpool(
             cloudinary.uploader.upload,

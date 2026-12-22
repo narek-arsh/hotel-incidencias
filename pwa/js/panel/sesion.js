@@ -1,6 +1,6 @@
 // ── Init ──────────────────────────────────────────────────────
 window.addEventListener("load", () => {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+  if ("serviceWorker" in navigator && !window.MODO_DEMO) navigator.serviceWorker.register("/sw.js");
   if (token && usuario) showApp();
 });
 

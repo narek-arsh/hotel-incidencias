@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from app.config import MODO_DEMO
 from app.database import SessionLocal, engine
 from app.routers import auth, incidencias, admin, websocket, fotos, perfil, notificaciones, huesped
 from app.auth import hash_password
@@ -9,7 +10,7 @@ from app.latido import latir
 from app.migrar import migrar
 from app.models.models import Usuario, RolEnum
 from app.notifications import init_firebase
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from contextlib import asynccontextmanager
 import asyncio
 import os
@@ -34,19 +35,25 @@ def crear_admin_inicial():
             db.commit()
         except IntegrityError:  # otra instancia que arrancaba a la vez lo ha creado antes
             return
-        print(f"Admin creado: admin / {password_inicial}  <-- cámbiala en tu primer login y no la reutilices")
+        print(f"Admin creado: admin / {password_inicial}  <-- cámbiala en tu primer login y no la reutilices", flush=True)
     finally:
         db.close()
 
 
 @asynccontextmanager
 async def al_arrancar(_app: FastAPI):
-    migrar(engine)
-    init_firebase()
-    crear_admin_inicial()
-    latido = asyncio.create_task(latir())
+    if MODO_DEMO:
+        demo.preparar()
+        tareas = [demo.limpiar_cada_minuto(), latir()]
+    else:
+        migrar(engine)
+        init_firebase()
+        crear_admin_inicial()
+        tareas = [latir()]
+    tareas = [asyncio.create_task(t) for t in tareas]
     yield
-    latido.cancel()
+    for tarea in tareas:
+        tarea.cancel()
 
 
 app = FastAPI(title="Hotel Demo", version="2.0.0", docs_url="/docs", lifespan=al_arrancar)
@@ -69,6 +76,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+if MODO_DEMO:
+    from app import demo
+
+    app.add_middleware(demo.DemoMiddleware)
+    app.include_router(demo.router)  # la primera: sus páginas sustituyen a / y /h/{token}
+
+    @app.exception_handler(OperationalError)
+    async def demo_llena(_request, error):
+        if "full" not in str(error.orig):
+            raise error
+        return JSONResponse({"detail": "Esta demo ya no admite más datos. Empieza de cero."}, status_code=507)
 
 app.include_router(auth.router)
 app.include_router(incidencias.router)

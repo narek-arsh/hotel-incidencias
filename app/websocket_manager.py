@@ -1,5 +1,7 @@
 from fastapi import WebSocket
 
+from app.database import demo_actual
+
 
 class ConnectionManager:
     """Avisa a las pantallas del personal abiertas de que algo ha cambiado.
@@ -12,16 +14,18 @@ class ConnectionManager:
     """
 
     def __init__(self):
-        self.conexiones: set[WebSocket] = set()
+        self.conexiones: dict[WebSocket, object] = {}  # con su demo, o None fuera del modo demo
 
     def conectar(self, websocket: WebSocket):
-        self.conexiones.add(websocket)
+        self.conexiones[websocket] = demo_actual.get()
 
     def desconectar(self, websocket: WebSocket):
-        self.conexiones.discard(websocket)
+        self.conexiones.pop(websocket, None)
 
     async def avisar(self, evento: str, incidencia_id: int):
-        for conexion in list(self.conexiones):
+        for conexion, demo in list(self.conexiones.items()):
+            if demo is not demo_actual.get():
+                continue
             try:
                 await conexion.send_json({"evento": evento, "incidencia_id": incidencia_id})
             except Exception:

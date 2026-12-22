@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#9E312C">
+<meta name="robots" content="noindex">
+<title>Hotel Demo · Demo interactiva</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/static/demo/demo.css">
+</head>
+<body>
+
+<main id="portada">
+  <div class="tarjeta">
+    <img src="/logo-login.png" alt="" width="72" height="72">
+    <h1>Hotel Demo</h1>
+    <p class="intro">Elige cómo quieres entrar. Sin registro ni contraseña.</p>
+    <p id="aviso" role="alert" hidden></p>
+
+    <div id="seguir" hidden>
+      <button type="button" class="op principal" id="btn-continuar"><b>Continuar donde lo dejaste</b><small>Tu demo sigue guardada</small></button>
+      <button type="button" class="enlace" id="btn-cero">Empezar de cero</button>
+    </div>
+
+    <button type="button" class="op destacada" data-vista="ambos" data-rol="mantenimiento"><b>Ver huésped y personal a la vez</b><small>Envía un aviso y míralo llegar</small></button>
+    <p class="rotulo">O entra con un solo perfil</p>
+    <button type="button" class="op" data-vista="huesped"><b>Huésped</b><small>Avisa de una avería o pide limpieza</small></button>
+    <button type="button" class="op" data-vista="personal" data-rol="mantenimiento"><b>Mantenimiento</b><small>Recibe averías y las resuelve</small></button>
+    <button type="button" class="op" data-vista="personal" data-rol="gobernanta"><b>Gobernanta</b><small>Gestiona la limpieza y la asigna</small></button>
+    <button type="button" class="op" data-vista="personal" data-rol="limpiadora"><b>Limpieza</b><small>Sus tareas y nuevas incidencias</small></button>
+    <button type="button" class="op" data-vista="personal" data-rol="admin"><b>Administración</b><small>Lo ve todo, con usuarios y habitaciones</small></button>
+
+    <p class="pie">Datos ficticios. Tu demo está separada de las demás y se borra tras 30 minutos sin uso. Usa una cookie solo para reconocerla.
+      <a href="https://github.com/narek-arsh/hotel-incidencias" target="_blank" rel="noopener">Ver el código</a></p>
+  </div>
+</main>
+
+<div id="demo" hidden>
+  <header>
+    <div class="grupo" role="group" aria-label="Qué ver">
+      <button type="button" data-ver="huesped">Huésped</button>
+      <button type="button" data-ver="personal">Personal</button>
+      <button type="button" data-ver="ambos">Los dos</button>
+    </div>
+    <label id="elige-rol">Personal: <select id="rol">
+      <option value="mantenimiento">Mantenimiento</option>
+      <option value="gobernanta">Gobernanta</option>
+      <option value="limpiadora">Limpieza</option>
+      <option value="admin">Administración</option>
+    </select></label>
+    <span id="tiempo" title="Se renueva mientras usas la demo"></span>
+    <button type="button" id="btn-salir">Salir</button>
+  </header>
+  <div id="marcos">
+    <iframe id="marco-huesped" title="Página del huésped"></iframe>
+    <iframe id="marco-personal" title="Panel del personal"></iframe>
+  </div>
+</div>
+
+<script src="/static/demo/portada.js"></script>
+</body>
+</html>
