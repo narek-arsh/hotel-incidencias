@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#9E312C">
+<title>Hotel Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/huesped.css">
+</head>
+<body>
+
+<div class="header">
+  <img src="/logo-login.png" alt="Hotel Demo">
+  <h1 id="h-title">Hotel Demo</h1>
+  <p id="h-subtitle">¿Cómo podemos ayudarte?</p>
+</div>
+
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('es')">🇪🇸 ES</button>
+  <button class="lang-btn" onclick="setLang('en')">🇬🇧 EN</button>
+</div>
+
+<div class="content">
+
+  <!-- STEP 0: Bienvenida / captura de nombre (obligatorio, una vez por dispositivo) -->
+  <div id="step0" class="step">
+    <span class="section-label" id="lbl-bienvenida">Antes de empezar</span>
+    <p style="font-size:13px;color:var(--slate);margin-bottom:18px;line-height:1.5" id="lbl-bienvenida-desc">Dinos tu nombre para poder identificar tus solicitudes y que puedas consultar su estado más tarde.</p>
+    <div class="field">
+      <label class="field-label" id="lbl-tu-nombre-onboarding">Tu nombre</label>
+      <input type="text" id="f-nombre-onboarding" maxlength="100" placeholder="">
+    </div>
+    <div id="err-onboarding" class="err" style="display:none"></div>
+    <button type="button" class="btn btn-primary" id="btn-continuar-onboarding" onclick="guardarPerfilInicial()"></button>
+  </div>
+
+  <!-- STEP 1: Tipo de solicitud -->
+  <div id="step1" class="step active">
+    <span class="section-label" id="lbl-tipo-solicitud">¿Qué necesitas?</span>
+    <div class="card" id="card-mant" onclick="selSolicitud('mantenimiento')">
+      <div class="card-icon">🔧</div>
+      <div class="card-title" id="lbl-mant-title">Algo no funciona</div>
+      <div class="card-desc" id="lbl-mant-desc">Avería, rotura o problema técnico en la habitación</div>
+    </div>
+    <div class="card" id="card-limp" onclick="selSolicitud('limpieza')">
+      <div class="card-icon">🧹</div>
+      <div class="card-title" id="lbl-limp-title">Limpieza o reposición</div>
+      <div class="card-desc" id="lbl-limp-desc">Toallas, amenities, cambio de ropa de cama u otras necesidades</div>
+    </div>
+    <div class="mis-link-wrap" id="mis-link-wrap">
+      <button type="button" class="mis-link" onclick="verMisSolicitudes()" id="link-mis-solicitudes">📋 Mis solicitudes</button>
+    </div>
+  </div>
+
+  <!-- STEP 2a: Detalles mantenimiento -->
+  <div id="step2-mant" class="step">
+    <span class="section-label" id="lbl-tipo-averia">¿Qué tipo de avería?</span>
+    <div class="type-grid" id="tipo-grid"></div>
+    <div id="otro-box" style="display:none;margin-top:10px">
+      <div class="field">
+        <label class="field-label" id="lbl-desc-obligatoria">Descripción *</label>
+        <textarea id="f-desc-mant" rows="3" placeholder=""></textarea>
+      </div>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label class="field-label" id="lbl-notas-mant">Notas adicionales</label>
+      <textarea id="f-notas-mant" rows="2" placeholder=""></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label" id="lbl-nombre">Tu nombre <span class="opt-label" id="lbl-opcional">(opcional)</span></label>
+      <input type="text" id="f-nombre-mant" maxlength="100" placeholder="">
+    </div>
+    <div class="field">
+      <label class="field-label" id="lbl-fotos-mant">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
+      <input type="file" id="f-fotos-mant" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" onchange="onFotosSel(event,'mant')">
+      <div class="foto-grid" id="fotos-grid-mant"></div>
+      <button type="button" class="btn btn-secondary" style="margin-top:0" onclick="document.getElementById('f-fotos-mant').click()" id="btn-add-foto-mant">+ Añadir foto</button>
+    </div>
+    <div id="err-mant" class="err" style="display:none"></div>
+    <button type="button" class="btn btn-primary" id="btn-send-mant" onclick="enviarMant()"></button>
+    <button type="button" class="btn btn-secondary" onclick="goBack()"></button>
+  </div>
+
+  <!-- STEP 2b: Detalles limpieza -->
+  <div id="step2-limp" class="step">
+    <span class="section-label" id="lbl-que-necesitas">¿Qué necesitas exactamente?</span>
+    <div class="type-grid" id="tipo-grid-limp"></div>
+    <div id="otro-box-limp" style="display:none;margin-top:10px">
+      <div class="field">
+        <label class="field-label" id="lbl-desc-obligatoria-limp">Descripción *</label>
+        <textarea id="f-desc-limp" rows="3" placeholder=""></textarea>
+      </div>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label class="field-label" id="lbl-notas-limp">Notas adicionales</label>
+      <textarea id="f-notas-limp" rows="2" placeholder=""></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label" id="lbl-nombre-limp">Tu nombre <span class="opt-label">(opcional)</span></label>
+      <input type="text" id="f-nombre-limp" maxlength="100" placeholder="">
+    </div>
+    <div class="field">
+      <label class="field-label">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
+      <input type="file" id="f-fotos-limp" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" onchange="onFotosSel(event,'limp')">
+      <div class="foto-grid" id="fotos-grid-limp"></div>
+      <button type="button" class="btn btn-secondary" style="margin-top:0" onclick="document.getElementById('f-fotos-limp').click()" id="btn-add-foto-limp">+ Añadir foto</button>
+    </div>
+    <div id="err-limp" class="err" style="display:none"></div>
+    <button type="button" class="btn btn-primary" id="btn-send-limp" onclick="enviarLimp()"></button>
+    <button type="button" class="btn btn-secondary" onclick="goBack()"></button>
+  </div>
+
+  <!-- STEP 3: Confirmación -->
+  <div id="step3" class="step">
+    <div class="success">
+      <div class="success-icon">✓</div>
+      <h2 id="lbl-enviado">¡Solicitud enviada!</h2>
+      <p id="lbl-enviado-desc">Nos pondremos en contacto lo antes posible.</p>
+      <div class="codigo" id="codigo-box" style="display:none">
+        <div style="font-size:11px;color:var(--slate);margin-bottom:4px" id="lbl-tu-codigo">Tu código de referencia</div>
+        <span id="codigo-valor"></span>
+      </div>
+      <div id="aviso-fotos" class="aviso-fotos" role="alert" style="display:none">
+        <span id="aviso-fotos-texto"></span>
+        <button type="button" class="btn btn-secondary" id="btn-reintentar-fotos" onclick="reintentarFotos()"></button>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-top:24px;max-width:200px;margin-left:auto;margin-right:auto" id="btn-nueva"></button>
+    </div>
+  </div>
+
+  <!-- STEP MIS: Mis solicitudes -->
+  <div id="stepMis" class="step">
+    <span class="section-label" id="lbl-mis-solicitudes">Mis solicitudes</span>
+    <div id="mis-solicitudes-lista"></div>
+    <button type="button" class="btn btn-secondary" onclick="showStep('step1')" style="margin-top:10px" id="btn-volver-mis"></button>
+  </div>
+
+</div>
+
+<script src="/static/js/comun.js"></script>
+<script src="/static/js/huesped/estado.js"></script>
+<script src="/static/js/huesped/textos.js"></script>
+<script src="/static/js/huesped/fotos.js"></script>
+<script src="/static/js/huesped/perfil.js"></script>
+<script src="/static/js/huesped/solicitudes.js"></script>
+<script src="/static/js/huesped/idioma.js"></script>
+<script src="/static/js/huesped/pasos.js"></script>
+<script src="/static/js/huesped/envio.js"></script>
+<script src="/static/js/huesped/inicio.js"></script>
+</body>
+</html>

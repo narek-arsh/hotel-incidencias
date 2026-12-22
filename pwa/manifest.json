@@ -1,0 +1,24 @@
+{
+  "name": "Hotel Demo - Mantenimiento",
+  "short_name": "Mantenimiento",
+  "description": "Sistema de incidencias Hotel Demo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#9E312C",
+  "theme_color": "#9E312C",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
