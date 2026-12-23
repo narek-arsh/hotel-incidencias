@@ -10,7 +10,7 @@ Prototipo de una herramienta de incidencias y limpieza para un hotel. El huéspe
 
 **Qué incluye**
 
-- Enlace y QR por habitación, sin cuenta: la página del huésped (`/h/<token>`) funciona en español e inglés.
+- Enlace y QR por habitación, sin cuenta: la página del huésped (`/h/<token>`).
 - Cuatro perfiles con permisos distintos: administrador, gobernanta, mantenimiento y limpiadora. Cada uno ve solo lo suyo: mantenimiento no ve la limpieza, la limpiadora solo lo asignado a ella.
 - Estados (recibido, asignado, en curso, esperando material, resuelto), prioridad, notas y comentarios internos, con historial de cambios.
 - Notificaciones al móvil (Firebase). Las listas del personal se actualizan solas al momento (WebSocket), con un refresco cada 30 segundos por si se pierde un aviso.
@@ -61,7 +61,7 @@ Prototype of a maintenance and housekeeping tool for a hotel. The guest scans th
 
 **What it includes**
 
-- A link and QR code per room, no account needed: the guest page (`/h/<token>`) works in Spanish and English.
+- A link and QR code per room, no account needed: the guest page (`/h/<token>`).
 - Four roles with different permissions: admin, head housekeeper, maintenance and housekeeper. Each sees only their own work: maintenance does not see cleaning, a housekeeper only sees what is assigned to them.
 - Statuses (received, assigned, in progress, waiting for material, resolved), priority, notes and internal comments, with a change history.
 - Mobile notifications (Firebase). Staff lists update by themselves right away (WebSocket), with a refresh every 30 seconds in case an event is missed.
@@ -108,49 +108,49 @@ Open `http://localhost:8000`. On first start the `admin` user is created and **i
 
 ## Português
 
-Protótipo de uma ferramenta de ocorrências e limpeza para um hotel. O hóspede lê o QR do quarto, escolhe o que precisa (porta, canalização, toalhas, limpeza…) no seu idioma e pode juntar uma foto, sem instalar nada nem criar conta. A equipa recebe-o no seu painel e, se estiverem ativadas, por notificação no telemóvel: a governanta ou a administração atribuem a tarefa (por exemplo, a uma camareira) e marcam-na como feita. O hóspede vê a qualquer momento o estado dos seus pedidos.
+Protótipo de uma ferramenta de ocorrências e limpeza para um hotel. O hóspede lê o QR do quarto, escolhe do que precisa (porta, encanamento, toalhas, limpeza…) no seu idioma e pode adicionar uma foto, sem instalar nada nem criar conta. A equipe recebe a solicitação no painel e, se estiver ativado, por notificação no celular: a governanta ou a administração atribuem a tarefa (por exemplo, a uma camareira) e a marcam como concluída. O hóspede vê a qualquer momento o status das suas solicitações.
 
 **O que inclui**
 
-- Ligação e QR por quarto, sem conta: a página do hóspede (`/h/<token>`) funciona em espanhol e inglês.
-- Quatro perfis com permissões diferentes: administrador, governanta, manutenção e camareira. Cada um vê só o que é seu: a manutenção não vê a limpeza, a camareira só vê o que lhe foi atribuído.
-- Estados (recebido, atribuído, em curso, a aguardar material, resolvido), prioridade, notas e comentários internos, com histórico de alterações.
-- Notificações no telemóvel (Firebase). As listas da equipa atualizam-se sozinhas no momento (WebSocket), com uma atualização a cada 30 segundos para o caso de se perder um aviso.
-- Limite a quem tenta adivinhar palavras-passe: após 5 falhas seguidas, esse utilizador espera 15 minutos ou até o administrador definir uma nova.
-- Fotos da ocorrência (Cloudinary) e criação de quartos e utilizadores no painel.
-- Aplicação web instalável no telemóvel (PWA).
+- Link e QR por quarto, sem conta: a página do hóspede (`/h/<token>`).
+- Quatro perfis com permissões diferentes: administrador, governanta, manutenção e camareira. Cada um vê só o que é seu: a manutenção não vê a limpeza, a camareira só vê o que foi atribuído a ela.
+- Status (recebido, atribuído, em andamento, aguardando material, resolvido), prioridade, notas e comentários internos, com histórico de alterações.
+- Notificações no celular (Firebase). As listas da equipe se atualizam sozinhas na hora (WebSocket), com uma atualização a cada 30 segundos caso algum aviso se perca.
+- Limite para quem tenta adivinhar senhas: após 5 erros seguidos, esse usuário espera 15 minutos ou até o administrador definir uma nova.
+- Fotos da ocorrência (Cloudinary) e criação de quartos e usuários pelo painel.
+- Aplicação web instalável no celular (PWA).
 
-**Como está feito:** FastAPI + SQLAlchemy, PostgreSQL (ou SQLite para experimentar), migrações com Alembic e uma interface web em HTML e JavaScript simples, separada por temas em `pwa/js` e `pwa/css`. As palavras-passe usam bcrypt e as sessões usam JWT.
+**Como foi feito:** FastAPI + SQLAlchemy, PostgreSQL (ou SQLite para testar), migrações com Alembic e uma interface web em HTML e JavaScript simples, separada por temas em `pwa/js` e `pwa/css`. As senhas usam bcrypt e as sessões usam JWT.
 
-**Experimentar em local**
+**Testar localmente**
 
 ```
 pip install -r requirements.txt
 ```
 
-Cria um ficheiro `.env` a partir de `.env.example` (só `SECRET_KEY` é obrigatória) e arranca:
+Crie um arquivo `.env` a partir de `.env.example` (só `SECRET_KEY` é obrigatória) e inicie:
 
 ```
 python -m uvicorn main:app --reload
 ```
 
-Abre `http://localhost:8000`. No primeiro arranque é criado o utilizador `admin` e **a sua palavra-passe aparece uma única vez na consola**; muda-a ao entrar. No painel crias os quartos (cada um traz a sua ligação de hóspede) e os restantes utilizadores. Sem `DATABASE_URL` usa um ficheiro SQLite local.
+Abra `http://localhost:8000`. Na primeira inicialização é criado o usuário `admin` e **a senha dele aparece uma única vez no console**; troque-a ao entrar. No painel você cria os quartos (cada um já vem com seu link de hóspede) e os demais usuários. Sem `DATABASE_URL`, usa um arquivo SQLite local.
 
-**Base de dados.** No arranque são aplicadas automaticamente as migrações pendentes (pasta `migraciones/`). Se alterares os modelos, cria uma nova com `python -m alembic revision --autogenerate -m "o que muda"` e revê-a.
+**Banco de dados.** Ao iniciar, as migrações pendentes são aplicadas automaticamente (pasta `migraciones/`). Se você alterar os modelos, crie uma nova com `python -m alembic revision --autogenerate -m "o que muda"` e revise-a.
 
-**Notificações no telemóvel (opcional).** São precisos os teus próprios dados do Firebase: a conta de serviço em `FIREBASE_CREDENTIALS_JSON` e, em `pwa/js/panel/notificaciones.js` e `pwa/firebase-messaging-sw.js`, os valores web do teu projeto no lugar dos que começam por `TU_`. Enquanto não estiverem, o botão de ativar avisa que falta configurar e o resto da aplicação funciona igual.
+**Notificações no celular (opcional).** Você precisa dos seus próprios dados do Firebase: a conta de serviço em `FIREBASE_CREDENTIALS_JSON` e, em `pwa/js/panel/notificaciones.js` e `pwa/firebase-messaging-sw.js`, os valores web do seu projeto no lugar dos que começam com `TU_`. Enquanto não estiverem lá, o botão de ativar avisa que falta configurar e o resto da aplicação funciona normalmente.
 
-**Idiomas.** Todos os ecrãs estão em espanhol, inglês e português do Brasil, e abrem no idioma do navegador (inglês se não for nenhum dos três). Também se pode mudar à mão. As notificações push são enviadas apenas em espanhol.
+**Idiomas.** Todas as telas estão em espanhol, inglês e português do Brasil, e abrem no idioma do navegador (inglês se não for nenhum dos três). Também é possível trocar manualmente. As notificações push são enviadas apenas em espanhol.
 
-**Modo demo (opcional).** Com `MODO_DEMO=1` entra-se escolhendo um perfil, sem palavra-passe, e cada visitante tem o seu próprio hotel fictício: um ficheiro SQLite à parte que é apagado após 30 minutos sem uso (`app/demo.py`). Não usa a base de `DATABASE_URL`, nem o Cloudinary, nem o Firebase, nem o tradutor. As demos perdem-se ao reiniciar e é precisa uma única instância. Não o ative num hotel real.
+**Modo demo (opcional).** Com `MODO_DEMO=1`, a pessoa entra escolhendo um perfil, sem senha, e cada visitante tem seu próprio hotel fictício: um arquivo SQLite separado que é apagado após 30 minutos sem uso (`app/demo.py`). Não usa o banco de `DATABASE_URL`, nem o Cloudinary, nem o Firebase, nem o tradutor. As demos se perdem ao reiniciar e é necessária uma única instância. Não ative em um hotel de verdade.
 
-**Testes:** `pip install -r requirements-dev.txt` e `python -m unittest -v`. Alguns abrem o site num navegador (Playwright) e usam-no como uma pessoa: serve o Chrome ou o Edge do computador, ou `python -m playwright install chromium`. Usam uma base de dados temporária e cobrem acesso e permissões, o fluxo do hóspede, a atribuição, as mudanças de estado, o limite de pedidos e as migrações. Por defeito usam SQLite; com `TEST_DATABASE_URL` a apontar para um servidor PostgreSQL criam lá uma base nova e apagam-na no fim. No GitHub correm nas duas. Um deles verifica também que nenhuma chave ou morada real fica no repositório.
+**Testes:** `pip install -r requirements-dev.txt` e `python -m unittest -v`. Alguns abrem o site em um navegador (Playwright) e o usam como uma pessoa: serve o Chrome ou o Edge do computador, ou `python -m playwright install chromium`. Usam um banco de dados temporário e cobrem acesso e permissões, o fluxo do hóspede, a atribuição, as mudanças de status, o limite de solicitações e as migrações. Por padrão usam SQLite; com `TEST_DATABASE_URL` apontando para um servidor PostgreSQL, criam nele um banco novo e o apagam no final. No GitHub rodam nos dois. Um deles também verifica se nenhuma chave ou endereço real ficou no repositório.
 
 **Limites (é um protótipo)**
 
-- As notificações no telemóvel e o armazenamento de fotos no Cloudinary dependem de contas externas e não estão cobertos pelos testes (a verificação das fotos, sim).
-- Fotos: JPG, PNG ou WebP até 10 MB. É guardada uma cópia nova, sem metadados nem conteúdo acrescentado.
-- Com várias instâncias, um aviso em tempo real só chega aos ecrãs ligados à mesma; os restantes veem-no na atualização de 30 segundos.
-- O limite de pedidos do hóspede é por quarto (15 a cada 10 minutos).
-- O botão «traduzir» e a nota para o cliente enviam o seu texto para um serviço gratuito externo (MyMemory). Para uso real convém substituí-lo por um serviço com contrato de tratamento de dados.
-- Dados de exemplo: o nome «Hotel Demo», o logótipo e os textos são genéricos.
+- As notificações no celular e o armazenamento de fotos no Cloudinary dependem de contas externas e não são cobertos pelos testes (a verificação das fotos, sim).
+- Fotos: JPG, PNG ou WebP de até 10 MB. É salva uma cópia nova, sem metadados nem conteúdo adicionado.
+- Com várias instâncias, um aviso em tempo real só chega às telas conectadas à mesma instância; as demais o veem na atualização de 30 segundos.
+- O limite de solicitações do hóspede é por quarto (15 a cada 10 minutos).
+- O botão “traduzir” e a mensagem para o hóspede enviam seu texto para um serviço gratuito externo (MyMemory). Para uso real, convém substituí-lo por um serviço com contrato de tratamento de dados.
+- Dados de exemplo: o nome “Hotel Demo”, o logotipo e os textos são genéricos.
