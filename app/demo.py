@@ -162,16 +162,16 @@ async def limpiar_cada_minuto():
 
 # El hotel de ejemplo se escribe en el idioma de quien abre la demo (español: inglés, portugués)
 EJEMPLO = {
-    "La lámpara de la mesilla.": ("The bedside lamp.", "O candeeiro da mesa de cabeceira."),
+    "La lámpara de la mesilla.": ("The bedside lamp.", "O abajur da mesa de cabeceira."),
     "Toallas": ("Towels", "Toalhas"),
-    "Ya tienes toallas nuevas en la habitación.": ("You now have fresh towels in your room.", "Já tem toalhas novas no quarto."),
-    "Pedido el ventilador de repuesto.": ("Replacement fan ordered.", "Ventilador de substituição encomendado."),
+    "Ya tienes toallas nuevas en la habitación.": ("You now have fresh towels in your room.", "Já há toalhas novas no seu quarto."),
+    "Pedido el ventilador de repuesto.": ("Replacement fan ordered.", "Ventilador de reposição encomendado."),
     "Cambio de ropa de cama": ("Bed linen change", "Troca de roupa de cama"),
-    "La cerradura se atasca al abrir.": ("The lock jams when opening.", "A fechadura encrava ao abrir."),
-    "Gotea el grifo del lavabo": ("The washbasin tap is dripping", "A torneira do lavatório está a pingar"),
-    "Falta champú": ("There is no shampoo left", "Falta champô"),
-    "1ª planta": ("1st floor", "1.º andar"),
-    "2ª planta": ("2nd floor", "2.º andar"),
+    "La cerradura se atasca al abrir.": ("The lock jams when opening.", "A fechadura emperra ao abrir."),
+    "Gotea el grifo del lavabo": ("The washbasin tap is dripping", "A torneira da pia está pingando"),
+    "Falta champú": ("There is no shampoo left", "Falta xampu"),
+    "1ª planta": ("1st floor", "1º andar"),
+    "2ª planta": ("2nd floor", "2º andar"),
 }
 
 

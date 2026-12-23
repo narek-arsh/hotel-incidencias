@@ -2,7 +2,7 @@
 // tr("Cargando...") lo busca en TEXTOS (textos.js) y, si falta, lo deja en español.
 
 const IDIOMAS = { es: "Español", en: "English", pt: "Português" };
-const LOCALES = { es: "es-ES", en: "en-GB", pt: "pt-PT" };
+const LOCALES = { es: "es-ES", en: "en-GB", pt: "pt-BR" };
 
 // El elegido a mano o, si no hay, el del navegador. Quien no lea español ni portugués, inglés.
 function idiomaInicial(clave = "hotel_idioma") {

@@ -38,7 +38,7 @@ Abre `http://localhost:8000`. En el primer arranque se crea el usuario `admin` y
 
 **Notificaciones al móvil (opcional).** Hacen falta tus propios datos de Firebase: la cuenta de servicio en `FIREBASE_CREDENTIALS_JSON` y, en `pwa/js/panel/notificaciones.js` y `pwa/firebase-messaging-sw.js`, los valores de la web de tu proyecto en lugar de los que empiezan por `TU_`. Mientras no estén, el botón de activar avisa de que falta configurarlo y el resto de la aplicación funciona igual.
 
-**Idiomas.** Todas las pantallas están en español, inglés y portugués, y se abren en el idioma del navegador (inglés si no es ninguno de los tres). Se puede cambiar a mano. Las notificaciones push se envían solo en español.
+**Idiomas.** Todas las pantallas están en español, inglés y portugués de Brasil, y se abren en el idioma del navegador (inglés si no es ninguno de los tres). Se puede cambiar a mano. Las notificaciones push se envían solo en español.
 
 **Modo demo (opcional).** Con `MODO_DEMO=1` se entra eligiendo un perfil, sin contraseña, y cada visitante tiene su propio hotel ficticio: un archivo SQLite aparte que se borra tras 30 minutos sin uso (`app/demo.py`). No usa la base de `DATABASE_URL`, ni Cloudinary, ni Firebase, ni el traductor. Las demos se pierden al reiniciar y hace falta una sola instancia. No lo actives en un hotel de verdad.
 
@@ -89,7 +89,7 @@ Open `http://localhost:8000`. On first start the `admin` user is created and **i
 
 **Mobile notifications (optional).** You need your own Firebase details: the service account in `FIREBASE_CREDENTIALS_JSON` and, in `pwa/js/panel/notificaciones.js` and `pwa/firebase-messaging-sw.js`, your project's web values in place of the ones starting with `TU_`. Until then the enable button says it is not configured and the rest of the app works the same.
 
-**Languages.** Every screen is available in Spanish, English and Portuguese, and opens in the browser's language (English if it is none of the three). It can also be changed by hand. Push notifications are sent in Spanish only.
+**Languages.** Every screen is available in Spanish, English and Brazilian Portuguese, and opens in the browser's language (English if it is none of the three). It can also be changed by hand. Push notifications are sent in Spanish only.
 
 **Demo mode (optional).** With `MODO_DEMO=1` visitors pick a role and get in without a password, and each one has their own fictional hotel: a separate SQLite file, deleted after 30 minutes without use (`app/demo.py`). It does not use the `DATABASE_URL` database, Cloudinary, Firebase or the translator. Demos are lost on restart and it needs a single instance. Do not enable it for a real hotel.
 
@@ -140,7 +140,7 @@ Abre `http://localhost:8000`. No primeiro arranque é criado o utilizador `admin
 
 **Notificações no telemóvel (opcional).** São precisos os teus próprios dados do Firebase: a conta de serviço em `FIREBASE_CREDENTIALS_JSON` e, em `pwa/js/panel/notificaciones.js` e `pwa/firebase-messaging-sw.js`, os valores web do teu projeto no lugar dos que começam por `TU_`. Enquanto não estiverem, o botão de ativar avisa que falta configurar e o resto da aplicação funciona igual.
 
-**Idiomas.** Todos os ecrãs estão em espanhol, inglês e português, e abrem no idioma do navegador (inglês se não for nenhum dos três). Também se pode mudar à mão. As notificações push são enviadas apenas em espanhol.
+**Idiomas.** Todos os ecrãs estão em espanhol, inglês e português do Brasil, e abrem no idioma do navegador (inglês se não for nenhum dos três). Também se pode mudar à mão. As notificações push são enviadas apenas em espanhol.
 
 **Modo demo (opcional).** Com `MODO_DEMO=1` entra-se escolhendo um perfil, sem palavra-passe, e cada visitante tem o seu próprio hotel fictício: um ficheiro SQLite à parte que é apagado após 30 minutos sem uso (`app/demo.py`). Não usa a base de `DATABASE_URL`, nem o Cloudinary, nem o Firebase, nem o tradutor. As demos perdem-se ao reiniciar e é precisa uma única instância. Não o ative num hotel real.
 

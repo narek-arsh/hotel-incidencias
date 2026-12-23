@@ -102,7 +102,7 @@ class TestIdiomaDelNavegador(unittest.TestCase):
     def test_se_abre_en_el_idioma_del_navegador(self):
         for navegador, idioma, texto in (
             ("es-MX", "es", "Elige cómo quieres entrar"), ("en-US", "en", "Choose how you want"),
-            ("pt-BR", "pt", "Escolha como quer"), ("de-DE", "en", "Choose how you want"),
+            ("pt-PT", "pt", "Escolha como você"), ("de-DE", "en", "Choose how you want"),
         ):
             p = self.abrir(navegador)
             expect(p.locator(".intro")).to_contain_text(texto)
@@ -119,7 +119,7 @@ class TestIdiomaDelNavegador(unittest.TestCase):
     def test_todas_las_pantallas_en_ingles_y_portugues(self):
         for columna, (idioma, ambos, gestionar, ejemplo) in enumerate((
             ("en-GB", "See guest and staff", "Manage", "The lock jams"),
-            ("pt-PT", "Ver hóspede e equipa", "Gerir", "A fechadura encrava"),
+            ("pt-BR", "Ver hóspede e equipe", "Gerenciar", "A fechadura emperra"),
         )):
             p = self.abrir(idioma)
             self.sin_espanol(p, columna)
