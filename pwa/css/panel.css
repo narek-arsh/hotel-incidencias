@@ -106,3 +106,6 @@ body { font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", sa
 .chip { padding: 5px 10px; border-radius: 3px; border: 1px solid var(--border); font-size: 11px; font-weight: 600; cursor: pointer; }
 .chip.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
 .chip:not(.sel) { background: var(--surface); color: var(--slate); }
+.idiomas { display: flex; gap: 6px; }
+.idioma-btn { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 7px 4px; font: inherit; font-size: 12px; font-weight: 600; color: var(--slate); cursor: pointer; }
+.idioma-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }

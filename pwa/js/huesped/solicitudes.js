@@ -1,12 +1,7 @@
 // ── Mis solicitudes ──────────────────────────────────────────
 async function traducirSimple(texto, destino) {
-  if (!texto || destino === 'es') return texto;
-  try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=es|${destino}`;
-    const r = await fetch(url);
-    const d = await r.json();
-    return d.responseData?.translatedText || texto;
-  } catch { return texto; }
+  try { return await traducirFuera(texto, destino) || texto; }
+  catch { return texto; }
 }
 
 function tipoLabelDe(item) {
@@ -20,7 +15,7 @@ function tipoLabelDe(item) {
 async function renderMiSolicitud(item) {
   const tipoLabel = tipoLabelDe(item);
   const estadoLabel = t('estados_huesped')[item.estado] || item.estado;
-  const fecha = parseUTC(item.creado_en).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {day:'2-digit', month:'2-digit'});
+  const fecha = parseUTC(item.creado_en).toLocaleDateString(LOCALES[lang], {day:'2-digit', month:'2-digit'});
   let notaHtml = '';
   if (item.nota_cliente) {
     const notaTraducida = await traducirSimple(item.nota_cliente, lang);

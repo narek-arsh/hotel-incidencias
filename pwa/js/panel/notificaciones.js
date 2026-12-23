@@ -34,19 +34,19 @@ async function actualizarEstadoNotif() {
   const statusEl = document.getElementById("notif-status");
   const btnEl = document.getElementById("notif-btn");
   if (!("Notification" in window)) {
-    statusEl.textContent = "No soportado en este navegador";
+    statusEl.textContent = tr("No soportado en este navegador");
     btnEl.style.display = "none";
     return;
   }
   if (Notification.permission === "denied") {
-    statusEl.textContent = "Bloqueadas — actívalas en ajustes del navegador";
+    statusEl.textContent = tr("Bloqueadas — actívalas en ajustes del navegador");
     btnEl.style.display = "none";
   } else if (Notification.permission === "granted" && notifToken) {
-    statusEl.textContent = "Activadas en este dispositivo";
-    btnEl.textContent = "Desactivar";
+    statusEl.textContent = tr("Activadas en este dispositivo");
+    btnEl.textContent = tr("Desactivar");
   } else {
-    statusEl.textContent = "Desactivadas";
-    btnEl.textContent = "Activar";
+    statusEl.textContent = tr("Desactivadas");
+    btnEl.textContent = tr("Activar");
     btnEl.style.display = "inline-block";
   }
 }
@@ -70,19 +70,19 @@ async function toggleNotificaciones() {
     return;
   }
 
-  btnEl.disabled = true; btnEl.textContent = "Activando...";
+  btnEl.disabled = true; btnEl.textContent = tr("Activando...");
   try {
-    if (FIREBASE_CONFIG.apiKey.startsWith("TU_")) throw new Error("Falta configurar Firebase (ver README)");
+    if (FIREBASE_CONFIG.apiKey.startsWith("TU_")) throw new Error(tr("Falta configurar Firebase (ver README)"));
     initFirebaseMessaging();
     const permiso = await Notification.requestPermission();
     if (permiso !== "granted") {
-      statusEl.textContent = "Permiso denegado";
-      btnEl.disabled = false; btnEl.textContent = "Activar";
+      statusEl.textContent = tr("Permiso denegado");
+      btnEl.disabled = false; btnEl.textContent = tr("Activar");
       return;
     }
     const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
     const fcmToken = await fcmMessaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
-    if (!fcmToken) throw new Error("No se obtuvo token");
+    if (!fcmToken) throw new Error(tr("No se obtuvo token"));
 
     await fetch(`${API}/api/notificaciones/registrar-token`, {
       method: "POST",
@@ -92,10 +92,10 @@ async function toggleNotificaciones() {
 
     localStorage.setItem("hotel_fcm_token", fcmToken);
     notifToken = fcmToken;
-    statusEl.textContent = "Activadas en este dispositivo";
-    btnEl.textContent = "Desactivar";
+    statusEl.textContent = tr("Activadas en este dispositivo");
+    btnEl.textContent = tr("Desactivar");
   } catch (e) {
-    statusEl.textContent = "Error: " + (e.message || "inténtalo de nuevo");
+    statusEl.textContent = "Error: " + (e.message || tr("inténtalo de nuevo"));
     console.error(e);
   } finally {
     btnEl.disabled = false;

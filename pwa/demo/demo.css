@@ -8,6 +8,10 @@ button, select { font: inherit; color: inherit; cursor: pointer; }
 .tarjeta { background: #fff; border-radius: 6px; padding: 28px 24px; width: 100%; max-width: 420px; text-align: center; }
 h1 { font-size: 20px; margin: 8px 0 4px; }
 .intro { font-size: 14px; color: #5A5A5A; margin-bottom: 18px; }
+.idiomas { display: flex; justify-content: center; gap: 4px; margin-bottom: 18px; }
+.idiomas button { background: none; border: 1px solid transparent; border-radius: 4px; padding: 5px 10px; font-size: 13px; color: #5A5A5A; }
+.idiomas button:hover { border-color: #DDD; }
+.idiomas button[aria-pressed="true"] { background: #F6E6E5; color: #7A241F; font-weight: 600; }
 #aviso { background: #FBEAEA; color: #9B1C20; border-radius: 4px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
 .op { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #DDD; border-radius: 4px; padding: 11px 14px; margin-bottom: 8px; }
 .op:hover { border-color: #9E312C; }

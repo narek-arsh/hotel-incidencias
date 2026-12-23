@@ -1,10 +1,12 @@
 // Al añadir un .js o .css hay que apuntarlo aquí (lo comprueba tests/test_web.py)
-const CACHE = "hotel-v3";
+const CACHE = "hotel-v4";
 const ASSETS = [
   "/",
   "/manifest.json",
   "/static/css/panel.css",
   "/static/js/comun.js",
+  "/static/js/textos.js",
+  "/static/js/idioma.js",
   "/static/js/panel/estado.js",
   "/static/js/panel/sesion.js",
   "/static/js/panel/navegacion.js",

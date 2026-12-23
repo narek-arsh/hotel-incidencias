@@ -18,8 +18,9 @@
 </div>
 
 <div class="lang-bar">
-  <button class="lang-btn active" onclick="setLang('es')">🇪🇸 ES</button>
-  <button class="lang-btn" onclick="setLang('en')">🇬🇧 EN</button>
+  <button type="button" class="lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+  <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+  <button type="button" class="lang-btn" data-lang="pt" onclick="setLang('pt')">Português</button>
 </div>
 
 <div class="content">
@@ -73,7 +74,7 @@
       <input type="text" id="f-nombre-mant" maxlength="100" placeholder="">
     </div>
     <div class="field">
-      <label class="field-label" id="lbl-fotos-mant">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
+      <label class="field-label lbl-fotos">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
       <input type="file" id="f-fotos-mant" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" onchange="onFotosSel(event,'mant')">
       <div class="foto-grid" id="fotos-grid-mant"></div>
       <button type="button" class="btn btn-secondary" style="margin-top:0" onclick="document.getElementById('f-fotos-mant').click()" id="btn-add-foto-mant">+ Añadir foto</button>
@@ -98,11 +99,11 @@
       <textarea id="f-notas-limp" rows="2" placeholder=""></textarea>
     </div>
     <div class="field">
-      <label class="field-label" id="lbl-nombre-limp">Tu nombre <span class="opt-label">(opcional)</span></label>
+      <label class="field-label" id="lbl-nombre-limp">Tu nombre <span class="opt-label" id="lbl-opcional-limp">(opcional)</span></label>
       <input type="text" id="f-nombre-limp" maxlength="100" placeholder="">
     </div>
     <div class="field">
-      <label class="field-label">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
+      <label class="field-label lbl-fotos">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
       <input type="file" id="f-fotos-limp" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" onchange="onFotosSel(event,'limp')">
       <div class="foto-grid" id="fotos-grid-limp"></div>
       <button type="button" class="btn btn-secondary" style="margin-top:0" onclick="document.getElementById('f-fotos-limp').click()" id="btn-add-foto-limp">+ Añadir foto</button>
@@ -140,6 +141,8 @@
 </div>
 
 <script src="/static/js/comun.js"></script>
+<script src="/static/js/textos.js"></script>
+<script src="/static/js/idioma.js"></script>
 <script src="/static/js/huesped/estado.js"></script>
 <script src="/static/js/huesped/textos.js"></script>
 <script src="/static/js/huesped/fotos.js"></script>

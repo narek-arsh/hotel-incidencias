@@ -10,55 +10,55 @@ async function abrirDetalle(id) {
   estadoPendiente = inc.estado;
   prioPendiente = inc.prioridad;
   const esLimpieza = inc.tipo_solicitud === "limpieza";
-  const tipo = esLimpieza ? (TIPOS_LIMPIEZA[inc.tipo_limpieza] || "🧹 Solicitud de limpieza") : (inc.tipo === "otro" ? (inc.descripcion||"Otro") : (TIPOS[inc.tipo]||inc.tipo));
+  const tipo = esLimpieza ? (TIPOS_LIMPIEZA[inc.tipo_limpieza] || tr("🧹 Solicitud de limpieza")) : (inc.tipo === "otro" ? (inc.descripcion||tr("Otro")) : (TIPOS[inc.tipo]||inc.tipo));
   const fotos = inc.fotos||[];
   const fotosHtml = fotos.map(f=>`<div class="foto-thumb"><img src="${esc(f.url)}" onclick="openFotoViewer(this.src)"></div>`).join("");
-  const addBtn = fotos.length < 3 ? `<div class="foto-add" onclick="triggerFotoMant(${id})" style="aspect-ratio:1;max-width:72px"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Añadir</span></div>` : "";
+  const addBtn = fotos.length < 3 ? `<div class="foto-add" onclick="triggerFotoMant(${id})" style="aspect-ratio:1;max-width:72px"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>${tr("Añadir")}</span></div>` : "";
   const estados = esLimpieza ? ["recibido","en_curso","resuelto"] : ["recibido","en_curso","esperando_material","resuelto"];
   const prios = ["urgente","normal","baja"];
-  const prioLabels = {urgente:"Urgente", normal:"Normal", baja:"Sin prisa"};
+  const prioLabels = {urgente:tr("Urgente"), normal:tr("Normal"), baja:tr("Sin prisa")};
   const puedeAsignar = usuario.rol === "admin" && esLimpieza;
 
   document.getElementById("sheet-detalle-body").innerHTML = `
-    <div class="sheet-title">Hab. ${esc(inc.habitacion)} — ${esc(tipo)}<button type="button" class="sheet-close" onclick="closeSheet('sheet-detalle')">×</button></div>
-    <p style="font-size:11px;color:var(--slate);margin-bottom:10px">${esc(inc.codigo)} · ${esc(inc.reporter?.nombre||inc.nombre_huesped)} · ${ROL_LABELS[inc.reporter?.rol]||(inc.origen==="huesped"?"Huésped":"")}</p>
-    ${inc.asignado ? `<p style="font-size:12px;color:var(--slate);margin-bottom:14px">Asignada a <b>${esc(inc.asignado.nombre)}</b></p>` : ""}
+    <div class="sheet-title">${esc(tr("Hab. {n}", {n: inc.habitacion}))} — ${esc(tipo)}<button type="button" class="sheet-close" onclick="closeSheet('sheet-detalle')">×</button></div>
+    <p style="font-size:11px;color:var(--slate);margin-bottom:10px">${esc(inc.codigo)} · ${esc(inc.reporter?.nombre||inc.nombre_huesped)} · ${ROL_LABELS[inc.reporter?.rol]||(inc.origen==="huesped"?tr("Huésped"):"")}</p>
+    ${inc.asignado ? `<p style="font-size:12px;color:var(--slate);margin-bottom:14px">${tr("Asignada a")} <b>${esc(inc.asignado.nombre)}</b></p>` : ""}
     ${puedeAsignar ? `
-      <span class="section-label">Asignar a limpiadora</span>
+      <span class="section-label">${tr("Asignar a limpiadora")}</span>
       <div style="display:flex;gap:6px;margin-bottom:14px">
-        <select id="sel-limpiadora-${id}" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px"><option value="">Cargando...</option></select>
-        <button type="button" class="btn btn-secondary btn-sm" style="width:auto;padding:0 14px;margin-top:0" onclick="asignarLimpiadora(${id})">Asignar</button>
+        <select id="sel-limpiadora-${id}" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px"><option value="">${tr("Cargando...")}</option></select>
+        <button type="button" class="btn btn-secondary btn-sm" style="width:auto;padding:0 14px;margin-top:0" onclick="asignarLimpiadora(${id})">${tr("Asignar")}</button>
       </div>
     ` : ""}
-    <span class="section-label">Prioridad</span>
+    <span class="section-label">${tr("Prioridad")}</span>
     <div class="prio-row" id="prio-grid-detalle" style="margin-bottom:14px">
       ${prios.map(p=>`<button type="button" class="prio-btn prio-${p} ${inc.prioridad===p?'sel-'+p:''}" data-prio="${p}" onclick="selPrioDetalle(this)">${prioLabels[p]}</button>`).join("")}
     </div>
-    <span class="section-label">Estado actual: ${ESTADOS[inc.estado]||inc.estado}</span>
+    <span class="section-label">${tr("Estado actual: {estado}", {estado: ESTADOS[inc.estado]||inc.estado})}</span>
     <div class="estado-grid" id="estado-grid-detalle" style="margin-bottom:14px">
       ${estados.map(e=>`<button type="button" class="estado-btn ${inc.estado===e?'sel-'+e:''}" data-estado="${e}" onclick="selEstadoDetalle(this)">${ESTADOS[e]}</button>`).join("")}
     </div>
     ${inc.origen === "huesped" ? `
-      <span class="section-label">Nota para el cliente <span style="text-transform:none;font-weight:400">(el huésped la ve traducida a su idioma)</span></span>
+      <span class="section-label">${tr("Nota para el cliente")} <span style="text-transform:none;font-weight:400">${tr("(el huésped la ve traducida a su idioma)")}</span></span>
       <div class="field" style="margin-bottom:14px">
-        <textarea id="nota-cliente-inp" rows="2" placeholder="Ej: Ya hemos arreglado el grifo, gracias por avisarnos.">${esc(inc.nota_cliente)}</textarea>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="guardarNotaCliente(${id})" style="margin-top:6px">Enviar nota al cliente</button>
+        <textarea id="nota-cliente-inp" rows="2" placeholder="${tr("Ej: Ya hemos arreglado el grifo, gracias por avisarnos.")}">${esc(inc.nota_cliente)}</textarea>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="guardarNotaCliente(${id})" style="margin-top:6px">${tr("Enviar nota al cliente")}</button>
       </div>
     ` : ""}
-    <span class="section-label">Conversación</span>
+    <span class="section-label">${tr("Conversación")}</span>
     <div id="comentarios-lista" style="margin-bottom:10px;max-height:260px;overflow-y:auto">
-      ${comentariosInternosHtml(inc.comentarios_internos || [], inc.origen === "huesped" ? inc.descripcion : inc.notas, inc.reporter?.nombre || inc.nombre_huesped, inc.id, inc.idioma)}
+      ${comentariosInternosHtml(inc.comentarios_internos || [], inc.origen === "huesped" ? inc.descripcion : inc.notas, inc.reporter?.nombre || inc.nombre_huesped, inc.id)}
     </div>
     <div class="field" style="margin-bottom:14px">
-      <textarea id="nuevo-comentario" rows="2" placeholder="Escribe un mensaje (opcional)..."></textarea>
+      <textarea id="nuevo-comentario" rows="2" placeholder="${tr("Escribe un mensaje (opcional)...")}"></textarea>
       <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
         <input type="file" id="foto-comentario-inp" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none" onchange="onFotoComentarioSel(event)">
-        <button type="button" onclick="document.getElementById('foto-comentario-inp').click()" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;cursor:pointer;color:var(--slate)">📎 Adjuntar foto</button>
+        <button type="button" onclick="document.getElementById('foto-comentario-inp').click()" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;cursor:pointer;color:var(--slate)">${tr("📎 Adjuntar foto")}</button>
         <span id="foto-comentario-nombre" style="font-size:11px;color:var(--slate)"></span>
       </div>
     </div>
-    <button type="button" class="btn btn-primary" onclick="guardarEstado(${id})" style="margin-bottom:18px">Guardar cambios</button>
-    <span class="section-label">Fotos</span>
+    <button type="button" class="btn btn-primary" onclick="guardarEstado(${id})" style="margin-bottom:18px">${tr("Guardar cambios")}</button>
+    <span class="section-label">${tr("Fotos")}</span>
     <div class="foto-grid">${fotosHtml}${addBtn}</div>
     <input type="file" id="foto-mant-inp" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none" onchange="onFotoMant(event,${id})">
   `;
@@ -66,16 +66,15 @@ async function abrirDetalle(id) {
   if (puedeAsignar) cargarLimpiadorasEnSelect(id, inc.asignado?.id);
 }
 
-function comentariosInternosHtml(comentarios, notaApertura, autorApertura, incId, idiomaOrigen) {
+function comentariosInternosHtml(comentarios, notaApertura, autorApertura, incId) {
   let html = "";
   if (notaApertura) {
     const translateId = `transl-${incId || 'nota'}`;
-    const origen = idiomaOrigen || "en";
     html += `
       <div style="background:var(--emer-bg);border-radius:var(--r);padding:8px 10px;margin-bottom:6px;border-left:3px solid var(--emerald)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-          <span style="font-size:11px;font-weight:700;color:var(--emerald)">${esc(autorApertura||'Reportante')} · Aviso inicial</span>
-          <button data-texto="${esc(notaApertura)}" data-idioma="${esc(origen)}" onclick="traducirTexto(this.dataset.texto,'${translateId}',this.dataset.idioma)" style="background:none;border:1px solid var(--emerald);border-radius:2px;color:var(--emerald);font-size:10px;font-weight:700;padding:2px 7px;cursor:pointer">Traducir</button>
+          <span style="font-size:11px;font-weight:700;color:var(--emerald)">${esc(autorApertura||tr("Reportante"))} · ${tr("Aviso inicial")}</span>
+          <button data-texto="${esc(notaApertura)}" onclick="traducirTexto(this.dataset.texto,'${translateId}')" style="background:none;border:1px solid var(--emerald);border-radius:2px;color:var(--emerald);font-size:10px;font-weight:700;padding:2px 7px;cursor:pointer">${tr("Traducir")}</button>
         </div>
         <div style="font-size:13px;color:var(--text);line-height:1.4">${esc(notaApertura)}</div>
         <div id="${translateId}" style="display:none;margin-top:6px;padding-top:6px;border-top:1px solid var(--emerald)33;font-size:12px;color:var(--emerald);font-style:italic"></div>
@@ -83,23 +82,23 @@ function comentariosInternosHtml(comentarios, notaApertura, autorApertura, incId
     `;
   }
   if (!comentarios.length && !notaApertura) {
-    return '<p style="font-size:12px;color:var(--slate)">Sin mensajes todavía.</p>';
+    return `<p style="font-size:12px;color:var(--slate)">${tr("Sin mensajes todavía.")}</p>`;
   }
   html += comentarios.map(c => {
     const esAdmin = c.autor_rol === "admin";
     const esGobernanta = c.autor_rol === "gobernanta";
     const bg = esAdmin ? 'var(--gold-bg)' : esGobernanta ? '#EDE4F7' : 'var(--slate-bg)';
     const fg = esAdmin ? 'var(--gold)' : esGobernanta ? '#6B3FA0' : 'var(--ink)';
-    const sufijo = esAdmin ? ' · Admin' : esGobernanta ? ' · Gobernanta' : '';
+    const sufijo = esAdmin ? ' · Admin' : esGobernanta ? ' · ' + tr("Gobernanta") : '';
     const fecha = parseUTC(c.fecha);
-    const horaStr = fecha.toLocaleDateString("es-ES", {day:"2-digit",month:"2-digit"}) + " " + fecha.toLocaleTimeString("es-ES", {hour:"2-digit",minute:"2-digit"});
+    const horaStr = fecha.toLocaleDateString(LOCALES[IDIOMA], {day:"2-digit",month:"2-digit"}) + " " + fecha.toLocaleTimeString(LOCALES[IDIOMA], {hour:"2-digit",minute:"2-digit"});
     return `
       <div style="background:${bg};border-radius:var(--r);padding:8px 10px;margin-bottom:6px">
         <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px">
           <span style="font-size:11px;font-weight:700;color:${fg}">${esc(c.autor)}${sufijo}</span>
           <span style="font-size:10px;color:var(--slate)">${horaStr}</span>
         </div>
-        <div style="font-size:13px;color:var(--text);line-height:1.4">${esc(c.texto)}</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.4">${esc(c.texto.startsWith("📌") ? trServidor(c.texto) : c.texto)}</div>
       </div>
     `;
   }).join("");
@@ -116,7 +115,7 @@ function onFotoComentarioSel(e) {
 
 // Devuelve la foto guardada o null. Si falla, lo dice: antes se perdía en silencio.
 async function subirFotoStaff(id, file) {
-  let motivo = "Error de conexión.";
+  let motivo = tr("Error de conexión.");
   try {
     const fd = new FormData();
     fd.append("file", file);
@@ -126,9 +125,9 @@ async function subirFotoStaff(id, file) {
       body: fd,
     });
     if (r.ok) return await r.json();
-    motivo = r.status < 500 ? (await r.json()).detail : "Error del servidor.";
+    motivo = r.status < 500 ? trError(await r.json()) : tr("Error del servidor.");
   } catch {}
-  alert(`La foto «${file.name}» no se ha podido subir. ${motivo}`);
+  alert(`${tr("La foto «{nombre}» no se ha podido subir.", {nombre: file.name})} ${motivo}`);
   return null;
 }
 
@@ -181,8 +180,8 @@ async function guardarEstado(id) {
     body: JSON.stringify({estado: estadoPendiente, prioridad: prioPendiente, nota_cliente: notaCliente})
   });
   if (!r.ok) {
-    let msg = "No se pudo guardar el cambio de estado.";
-    try { const d = await r.json(); if (d.detail) msg = d.detail; } catch {}
+    let msg = tr("No se pudo guardar el cambio de estado.");
+    try { const d = await r.json(); if (d.detail) msg = trError(d); } catch {}
     alert(msg);
     return;
   }

@@ -1,7 +1,6 @@
 // Portada de la demo y barra superior. El huésped y el panel van en dos marcos
 // con las páginas de siempre.
 const $ = id => document.getElementById(id);
-const CADUCADA = "Tu demo ha caducado. Puedes empezar otra.";
 const estrecha = matchMedia("(max-width: 899px)");
 let estado = { activa: false };
 let vista = "ambos";
@@ -12,9 +11,9 @@ let ultimoAviso = 0;
 async function pedir(ruta, metodo = "GET") {
   let r;
   try { r = await fetch(ruta, { method: metodo }); }
-  catch { throw new Error("No hay conexión. Inténtalo de nuevo."); }
+  catch { throw new Error(tr("No hay conexión. Inténtalo de nuevo.")); }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.detail || "Algo ha fallado. Inténtalo de nuevo."), { codigo: r.status });
+  if (!r.ok) throw Object.assign(new Error(trError(d, "Algo ha fallado. Inténtalo de nuevo.")), { codigo: r.status });
   return d;
 }
 
@@ -43,13 +42,13 @@ function mostrarPortada(aviso = "") {
 async function volverAPortada() {
   try { anotar(await pedir("/demo/estado")); }
   catch (e) { mostrarPortada(e.message); return; }
-  mostrarPortada(estado.caducada ? CADUCADA : "");
+  mostrarPortada(estado.caducada ? tr("Tu demo ha caducado. Puedes empezar otra.") : "");
 }
 
 async function empezarDeCero() {
   ["hotel_device_id", "hotel_nombre", "hotel_token", "hotel_user", "demo_vista", "demo_rol"]
     .forEach(k => localStorage.removeItem(k));
-  anotar(await pedir("/demo/nueva", "POST"));
+  anotar(await pedir(`/demo/nueva?idioma=${IDIOMA}`, "POST"));
 }
 
 async function conCuidado(tarea) {
@@ -108,10 +107,25 @@ addEventListener("message", e => {
   if (e.origin === location.origin && e.data === "demo:salir") volverAPortada();
 });
 
+// ── Idioma ───────────────────────────────────────────────────
+document.querySelectorAll("[data-idioma-boton]").forEach(b => b.addEventListener("click", () => {
+  IDIOMA = b.dataset.idiomaBoton;
+  guardarIdioma(IDIOMA);
+  traducirPagina();
+  volverAPortada();
+}));
+// Cambiado desde el perfil del panel, que va en su propio marco
+addEventListener("storage", e => {
+  if (e.key !== "hotel_idioma") return;
+  IDIOMA = idiomaInicial();
+  traducirPagina();
+  pintarTiempo();
+});
+
 // ── Tiempo restante ──────────────────────────────────────────
 function pintarTiempo() {
   const s = Math.max(0, Math.ceil((finEn - Date.now()) / 1000));
-  $("tiempo").textContent = `Se borra en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} sin uso`;
+  $("tiempo").textContent = tr("Se borra en {tiempo} sin uso", { tiempo: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` });
   $("tiempo").classList.toggle("poco", s < 300);
   return s;
 }
@@ -137,9 +151,11 @@ setInterval(async () => {
   comprobando = true;
   try {
     anotar(await pedir("/demo/estado"));  // quizá la ha renovado otra pestaña
-    if (!estado.activa) mostrarPortada(CADUCADA);
+    if (!estado.activa) mostrarPortada(tr("Tu demo ha caducado. Puedes empezar otra."));
   } catch {}
   comprobando = false;
 }, 1000);
 
+recogerTextos();
+traducirPagina();
 volverAPortada();

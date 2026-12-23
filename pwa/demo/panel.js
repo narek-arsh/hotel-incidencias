@@ -13,13 +13,13 @@ window.logout = () => parent.postMessage("demo:salir", location.origin);
 window.enlaceHuesped = tok => `${API}/h/${tok}?v=${encodeURIComponent(localStorage.getItem("demo_invitacion") || "")}`;
 
 window.actualizarEstadoNotif = () => {
-  document.getElementById("notif-status").textContent = "Desactivadas en la demo";
+  document.getElementById("notif-status").textContent = tr("Desactivadas en la demo");
 };
 
 window.traducirTexto = (_texto, id) => {
   const el = document.getElementById(id);
   el.style.display = "block";
-  el.textContent = "En la demo no se envían textos al traductor externo.";
+  el.textContent = tr("En la demo no se envían textos al traductor externo.");
 };
 
 const abrirVentana = window.openSheet;

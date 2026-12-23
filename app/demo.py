@@ -111,7 +111,7 @@ class Registro:
                 return self.buscar(demo.id)
         return None
 
-    def nueva(self) -> Demo:
+    def nueva(self, idioma: str = "es") -> Demo:
         self.limpiar()
         with self.cerrojo:
             ahora = self.reloj()
@@ -124,7 +124,7 @@ class Registro:
             carpeta.mkdir()
             shutil.copyfile(self.plantilla, carpeta / "hotel.db")
             demo = Demo(carpeta, ahora)
-            _llenar(demo)
+            _llenar(demo, idioma)
             self.demos[demo.id] = demo
             return demo
 
@@ -160,8 +160,26 @@ async def limpiar_cada_minuto():
 
 # ── Hotel de ejemplo ─────────────────────────────────────────────
 
-def _llenar(demo: Demo) -> None:
+# El hotel de ejemplo se escribe en el idioma de quien abre la demo (español: inglés, portugués)
+EJEMPLO = {
+    "La lámpara de la mesilla.": ("The bedside lamp.", "O candeeiro da mesa de cabeceira."),
+    "Toallas": ("Towels", "Toalhas"),
+    "Ya tienes toallas nuevas en la habitación.": ("You now have fresh towels in your room.", "Já tem toalhas novas no quarto."),
+    "Pedido el ventilador de repuesto.": ("Replacement fan ordered.", "Ventilador de substituição encomendado."),
+    "Cambio de ropa de cama": ("Bed linen change", "Troca de roupa de cama"),
+    "La cerradura se atasca al abrir.": ("The lock jams when opening.", "A fechadura encrava ao abrir."),
+    "Gotea el grifo del lavabo": ("The washbasin tap is dripping", "A torneira do lavatório está a pingar"),
+    "Falta champú": ("There is no shampoo left", "Falta champô"),
+    "1ª planta": ("1st floor", "1.º andar"),
+    "2ª planta": ("2nd floor", "2.º andar"),
+}
+
+
+def _llenar(demo: Demo, idioma: str) -> None:
     from app.routers.incidencias import guardar_con_codigo
+
+    def _(texto):
+        return EJEMPLO[texto][("en", "pt").index(idioma)] if idioma in ("en", "pt") else texto
 
     ahora = ahora_utc()
     with demo.sesiones() as db:
@@ -172,14 +190,14 @@ def _llenar(demo: Demo) -> None:
                 ("Elena", RolEnum.admin, None),
                 ("Luis", RolEnum.mantenimiento, None),
                 ("Carmen", RolEnum.gobernanta, None),
-                ("Marta", RolEnum.limpiadora, "2ª planta"),
-                ("Ana", RolEnum.limpiadora, "1ª planta"),
+                ("Marta", RolEnum.limpiadora, _("2ª planta")),
+                ("Ana", RolEnum.limpiadora, _("1ª planta")),
             )
         ]
         for u in usuarios:  # de uno en uno: entrar_como() toma el primero de cada perfil
             db.add(u)
             db.flush()
-        _, luis, carmen, marta, ana = usuarios
+        luis, carmen, marta, ana = usuarios[1:]
         db.add_all(
             Habitacion(numero=n, orden=i, token=secrets.token_urlsafe(8)[:10])
             for i, n in enumerate("101 102 103 104 201 202 203 204 205 301 302 303".split())
@@ -210,24 +228,24 @@ def _llenar(demo: Demo) -> None:
 
         averia, limpieza = TipoSolicitudEnum.mantenimiento, TipoSolicitudEnum.limpieza
         incidencia(1500, "103", EstadoEnum.resuelto, ana, luis, tipo=TipoEnum.bombilla,
-                   notas="La lámpara de la mesilla.")
+                   notas=_("La lámpara de la mesilla."))
         incidencia(1300, "202", EstadoEnum.resuelto, None, carmen, tipo_solicitud=limpieza,
-                   tipo_limpieza=TipoLimpiezaEnum.toallas, descripcion="Toallas", nombre_huesped="Paula",
-                   asignado_id=marta.id, nota_cliente="Ya tienes toallas nuevas en la habitación.")
+                   tipo_limpieza=TipoLimpiezaEnum.toallas, descripcion=_("Toallas"), nombre_huesped="Paula",
+                   asignado_id=marta.id, nota_cliente=_("Ya tienes toallas nuevas en la habitación."))
         aire = incidencia(190, "302", EstadoEnum.esperando_material, None, luis, tipo=TipoEnum.calefaccion,
                           tipo_solicitud=averia, descripcion="The air conditioning makes a loud noise",
                           idioma="en", nombre_huesped="James")
         db.add(ComentarioInterno(incidencia_id=aire.id, usuario_id=luis.id,
-                                 texto="Pedido el ventilador de repuesto.", creado_en=ahora - timedelta(minutes=70)))
+                                 texto=_("Pedido el ventilador de repuesto."), creado_en=ahora - timedelta(minutes=70)))
         incidencia(95, "201", EstadoEnum.asignado, None, carmen, tipo_solicitud=limpieza,
-                   tipo_limpieza=TipoLimpiezaEnum.sabanas, descripcion="Cambio de ropa de cama",
+                   tipo_limpieza=TipoLimpiezaEnum.sabanas, descripcion=_("Cambio de ropa de cama"),
                    nombre_huesped="Irene", asignado_id=marta.id)
         incidencia(50, "104", EstadoEnum.en_curso, marta, luis, tipo=TipoEnum.puerta,
-                   notas="La cerradura se atasca al abrir.")
+                   notas=_("La cerradura se atasca al abrir."))
         incidencia(22, "301", tipo_solicitud=averia, tipo=TipoEnum.fontaneria, nombre_huesped="Hugo",
-                   descripcion="Gotea el grifo del lavabo", prioridad=PrioridadEnum.urgente)
+                   descripcion=_("Gotea el grifo del lavabo"), prioridad=PrioridadEnum.urgente)
         incidencia(9, "102", tipo_solicitud=limpieza, tipo_limpieza=TipoLimpiezaEnum.amenities,
-                   nombre_huesped="Laura", descripcion="Falta champú")
+                   nombre_huesped="Laura", descripcion=_("Falta champú"))
         db.commit()
 
 
@@ -327,12 +345,12 @@ def estado(request: Request):
 
 
 @router.post("/demo/nueva")
-def nueva(request: Request, response: Response):
+def nueva(request: Request, response: Response, idioma: str = "es"):
     anterior = demo_actual.get()
     if anterior:
         registro.borrar(anterior)
     try:
-        demo = registro.nueva()
+        demo = registro.nueva(idioma)
     except DemoLlena:
         raise HTTPException(status_code=503, detail="Hay demasiadas demos abiertas. Prueba en unos minutos.")
     _poner_cookie(response, request, demo)

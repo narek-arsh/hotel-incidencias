@@ -12,7 +12,7 @@ window.addEventListener('load', async () => {
     if (r.ok) {
       const d = await r.json();
       habitacion = d.habitacion;
-      document.getElementById('h-title').textContent = `Hotel Demo · Hab. ${habitacion}`;
+      applyTranslations();
     }
   } catch {}
 });

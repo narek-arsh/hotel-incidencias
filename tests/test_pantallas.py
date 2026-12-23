@@ -124,7 +124,7 @@ class TestPantallas(Base):
         expect(aviso).to_contain_text("1 foto(s) no se han podido subir")
         if os.environ.get("CAPTURA"):
             p.screenshot(path=os.environ["CAPTURA"])
-        p.click("text=EN")
+        p.click("text=English")
         expect(aviso).to_contain_text("could not be uploaded")
 
         self.subida.side_effect = None

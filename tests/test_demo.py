@@ -186,7 +186,7 @@ class TestDemoEnNavegador(unittest.TestCase):
         self.assertEqual(fuera, [])
 
     def test_recorrido_completo_y_recuperar_la_demo(self):
-        contexto = self.navegador.new_context(viewport={"width": 1280, "height": 800})
+        contexto = self.navegador.new_context(locale="es-ES", viewport={"width": 1280, "height": 800})
         self.addCleanup(contexto.close)
         p = self.abrir(contexto)
         p.get_by_text("Ver huésped y personal a la vez").click()
@@ -234,7 +234,7 @@ class TestDemoEnNavegador(unittest.TestCase):
         expect(personal.locator(".card", has_text="No cierra la ventana")).to_have_count(0)
 
     def test_si_la_demo_ya_no_existe_lo_dice(self):
-        contexto = self.navegador.new_context()
+        contexto = self.navegador.new_context(locale="es-ES")
         self.addCleanup(contexto.close)
         p = self.abrir(contexto)
         p.locator('.op[data-rol="admin"]').click()
@@ -245,7 +245,7 @@ class TestDemoEnNavegador(unittest.TestCase):
         expect(p.locator("#aviso")).to_contain_text("ha caducado")
 
     def test_en_el_movil_se_alterna(self):
-        contexto = self.navegador.new_context(viewport={"width": 375, "height": 740})
+        contexto = self.navegador.new_context(locale="es-ES", viewport={"width": 375, "height": 740})
         self.addCleanup(contexto.close)
         p = self.abrir(contexto)
         p.get_by_text("Ver huésped y personal a la vez").click()

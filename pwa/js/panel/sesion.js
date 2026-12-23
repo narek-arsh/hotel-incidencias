@@ -11,19 +11,19 @@ async function doLogin() {
   const err = document.getElementById("login-err");
   const btn = document.getElementById("login-btn");
   err.style.display = "none";
-  btn.disabled = true; btn.textContent = "Accediendo...";
+  btn.disabled = true; btn.textContent = tr("Accediendo...");
   try {
     const fd = new URLSearchParams();
     fd.append("username", user); fd.append("password", pass);
     const r = await fetch(`${API}/api/auth/login`, { method: "POST", headers: {"Content-Type":"application/x-www-form-urlencoded"}, body: fd });
     const d = await r.json();
-    if (!r.ok) { err.textContent = d.detail || "Error"; err.style.display = "block"; return; }
+    if (!r.ok) { err.textContent = trError(d); err.style.display = "block"; return; }
     token = d.access_token; usuario = d.usuario;
     localStorage.setItem("hotel_token", token);
     localStorage.setItem("hotel_user", JSON.stringify(usuario));
     showApp();
-  } catch { err.textContent = "Error de conexión"; err.style.display = "block"; }
-  finally { btn.disabled = false; btn.textContent = "Acceder"; }
+  } catch { err.textContent = tr("Error de conexión"); err.style.display = "block"; }
+  finally { btn.disabled = false; btn.textContent = tr("Acceder"); }
 }
 document.getElementById("login-pass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
 document.getElementById("login-user").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("login-pass").focus(); });
@@ -34,15 +34,15 @@ function showApp() {
 
   if (rol === "limpiadora") {
     document.getElementById("limp-sub").textContent = usuario.nombre + (usuario.planta ? " · " + usuario.planta : "");
-    document.getElementById("nav-mis").lastChild.textContent = "Mis tareas";
-    document.getElementById("nav-nueva").lastChild.textContent = "Abrir incidencia";
+    document.getElementById("nav-mis").lastChild.textContent = tr("Mis tareas");
+    document.getElementById("nav-nueva").lastChild.textContent = tr("Abrir incidencia");
     document.getElementById("nav-historico").style.display = "flex";
     showScreen("limpiadora");
     cargarHabitacionesParaForm();
     showTab("mis");
   } else if (rol === "gobernanta") {
     // Gobernanta reporta como limpiadora y además ve todas las incidencias (solo lectura) en su propia pestaña
-    document.getElementById("limp-sub").textContent = usuario.nombre + " · Gobernanta";
+    document.getElementById("limp-sub").textContent = usuario.nombre + " · " + tr("Gobernanta");
     document.getElementById("nav-todas-gob").style.display = "flex";
     showScreen("limpiadora");
     cargarHabitacionesParaForm();
@@ -57,12 +57,15 @@ function showApp() {
   } else {
     showScreen("login");
     const e = document.getElementById("login-err");
-    e.textContent = "Usuario no autorizado.";
+    e.textContent = tr("Usuario no autorizado.");
     e.style.display = "block";
     return;
   }
   iniciarTiempoReal();
 }
+
+// Se recarga para volver a pintar la pantalla entera; la sesión sigue abierta
+function cambiarIdioma(idioma) { guardarIdioma(idioma); location.reload(); }
 
 function showScreen(n) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));

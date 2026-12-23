@@ -36,6 +36,11 @@
     </div>
     <div id="login-err" class="err" style="display:none"></div>
     <button type="button" class="btn btn-primary" id="login-btn" onclick="doLogin()" style="margin-top:8px">Acceder</button>
+    <div class="idiomas" role="group" aria-label="Idioma" style="margin-top:18px">
+      <button type="button" class="idioma-btn" data-idioma-boton="es" onclick="cambiarIdioma('es')">Español</button>
+      <button type="button" class="idioma-btn" data-idioma-boton="en" onclick="cambiarIdioma('en')">English</button>
+      <button type="button" class="idioma-btn" data-idioma-boton="pt" onclick="cambiarIdioma('pt')">Português</button>
+    </div>
   </div>
 </div>
 
@@ -234,6 +239,15 @@
       <button type="button" class="btn btn-secondary btn-sm" id="notif-btn" onclick="toggleNotificaciones()">Activar</button>
     </div>
 
+    <div style="margin-bottom:20px">
+    <span class="section-label">Idioma</span>
+    <div class="idiomas" role="group" aria-label="Idioma">
+      <button type="button" class="idioma-btn" data-idioma-boton="es" onclick="cambiarIdioma('es')">Español</button>
+      <button type="button" class="idioma-btn" data-idioma-boton="en" onclick="cambiarIdioma('en')">English</button>
+      <button type="button" class="idioma-btn" data-idioma-boton="pt" onclick="cambiarIdioma('pt')">Português</button>
+    </div>
+    </div>
+
     <span class="section-label">Cambiar contraseña</span>
     <div class="field"><label class="field-label">Contraseña actual</label><input type="password" id="pw-actual" placeholder="••••••"></div>
     <div class="field"><label class="field-label">Nueva contraseña</label><input type="password" id="pw-nueva" placeholder="Mínimo 6 caracteres"></div>
@@ -308,6 +322,8 @@
 </div>
 
 <script src="/static/js/comun.js"></script>
+<script src="/static/js/textos.js"></script>
+<script src="/static/js/idioma.js"></script>
 <script src="/static/js/panel/estado.js"></script>
 <script src="/static/js/panel/sesion.js"></script>
 <script src="/static/js/panel/navegacion.js"></script>

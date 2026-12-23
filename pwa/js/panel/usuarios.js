@@ -4,20 +4,20 @@ let usuarioParaResetId = null;
 async function cargarUsuarios() {
   cargarUsoAlmacenamiento();
   const l = document.getElementById("usuarios-lista");
-  l.innerHTML = '<div class="loading">Cargando...</div>';
+  l.innerHTML = `<div class="loading">${tr("Cargando...")}</div>`;
   try {
     const r = await fetch(`${API}/api/admin/usuarios`, {headers:{"Authorization":`Bearer ${token}`}});
     if (r.status === 401) { logout(); return; }
-    if (r.status === 403) { l.innerHTML = '<div class="empty">Sin permisos.</div>'; return; }
+    if (r.status === 403) { l.innerHTML = `<div class="empty">${tr("Sin permisos.")}</div>`; return; }
     const data = await r.json();
-    if (!data.length) { l.innerHTML = '<div class="empty">Sin usuarios todavía.</div>'; return; }
+    if (!data.length) { l.innerHTML = `<div class="empty">${tr("Sin usuarios todavía.")}</div>`; return; }
     l.innerHTML = data.map(u => `
       <div class="card" style="display:flex;align-items:center;gap:10px;${u.activo?'':'opacity:0.5'}">
         <div style="flex:1">
           <div style="font-weight:600;color:var(--ink);font-size:13px">${esc(u.nombre)}</div>
           <div style="font-size:11px;color:var(--slate);margin-top:2px">${esc(u.username)} · ${ROL_LABELS[u.rol]||u.rol}${u.planta ? ' · '+esc(u.planta) : ''}</div>
         </div>
-        <button type="button" data-nombre="${esc(u.nombre)}" onclick="abrirResetUsuario(${u.id}, this.dataset.nombre)" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;color:var(--slate);cursor:pointer">Contraseña</button>
+        <button type="button" data-nombre="${esc(u.nombre)}" onclick="abrirResetUsuario(${u.id}, this.dataset.nombre)" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;color:var(--slate);cursor:pointer">${tr("Contraseña")}</button>
         <label class="toggle">
           <input type="checkbox" ${u.activo?'checked':''} onchange="toggleUsuario(${u.id}, ${u.activo})">
           <span class="track" style="background:${u.activo?'var(--emerald)':'#ccc'}" onclick="this.previousElementSibling.dispatchEvent(new Event('change'))"></span>
@@ -25,7 +25,7 @@ async function cargarUsuarios() {
         </label>
       </div>
     `).join("");
-  } catch { l.innerHTML = '<div class="empty">Error de conexión.</div>'; }
+  } catch { l.innerHTML = `<div class="empty">${tr("Error de conexión.")}</div>`; }
 }
 
 async function toggleUsuario(uid, activoActual) {
@@ -38,7 +38,7 @@ async function toggleUsuario(uid, activoActual) {
 
 function abrirResetUsuario(uid, nombre) {
   usuarioParaResetId = uid;
-  document.getElementById("reset-usuario-titulo").textContent = "Contraseña de " + nombre;
+  document.getElementById("reset-usuario-titulo").textContent = tr("Contraseña de {nombre}", {nombre});
   document.getElementById("ru-nueva").value = "";
   document.getElementById("ru-conf").value = "";
   document.getElementById("ru-err").style.display = "none";
@@ -50,14 +50,14 @@ async function resetUsuarioPw() {
   const conf = document.getElementById("ru-conf").value;
   const err = document.getElementById("ru-err");
   err.style.display = "none";
-  if (!nueva || nueva !== conf) { err.textContent = "Las contraseñas no coinciden."; err.style.display = "block"; return; }
-  if (nueva.length < 6) { err.textContent = "Mínimo 6 caracteres."; err.style.display = "block"; return; }
+  if (!nueva || nueva !== conf) { err.textContent = tr("Las contraseñas no coinciden."); err.style.display = "block"; return; }
+  if (nueva.length < 6) { err.textContent = tr("Mínimo 6 caracteres."); err.style.display = "block"; return; }
   const r = await fetch(`${API}/api/admin/usuarios/${usuarioParaResetId}`, {
     method:"PATCH", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
     body: JSON.stringify({password: nueva})
   });
   if (r.ok) { closeSheet("sheet-reset-usuario"); }
-  else { const d = await r.json(); err.textContent = d.detail || "Error"; err.style.display = "block"; }
+  else { const d = await r.json(); err.textContent = trError(d); err.style.display = "block"; }
 }
 
 async function cargarUsoAlmacenamiento() {
@@ -73,15 +73,15 @@ async function cargarUsoAlmacenamiento() {
     banner.innerHTML = `
       <div style="background:${bg};border:1px solid ${color}33;border-radius:var(--r);padding:12px 14px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-size:12px;font-weight:700;color:${color}">Almacenamiento de fotos</span>
+          <span style="font-size:12px;font-weight:700;color:${color}">${tr("Almacenamiento de fotos")}</span>
           <span style="font-size:12px;font-weight:700;color:${color}">${pct}%</span>
         </div>
         <div style="background:#0001;border-radius:4px;height:6px;overflow:hidden">
           <div style="width:${Math.min(pct,100)}%;height:100%;background:${color}"></div>
         </div>
         <div style="font-size:11px;color:var(--slate);margin-top:6px">
-          ${(d.almacenamiento_usado_mb/1024).toFixed(2)} GB de ${(d.almacenamiento_limite_mb/1024).toFixed(0)} GB usados
-          ${d.alerta ? ' · Considera ampliar el plan o liberar espacio' : ''}
+          ${tr("{usado} GB de {total} GB usados", {usado: (d.almacenamiento_usado_mb/1024).toFixed(2), total: (d.almacenamiento_limite_mb/1024).toFixed(0)})}
+          ${d.alerta ? ' · ' + tr("Considera ampliar el plan o liberar espacio") : ''}
         </div>
       </div>
     `;
@@ -96,8 +96,8 @@ async function crearUsuario() {
   const planta = document.getElementById("nu-planta").value.trim();
   const err = document.getElementById("nu-err");
   err.style.display = "none";
-  if (!nombre || !username || !password) { err.textContent = "Nombre, usuario y contraseña son obligatorios."; err.style.display = "block"; return; }
-  if (password.length < 6) { err.textContent = "La contraseña debe tener al menos 6 caracteres."; err.style.display = "block"; return; }
+  if (!nombre || !username || !password) { err.textContent = tr("Nombre, usuario y contraseña son obligatorios."); err.style.display = "block"; return; }
+  if (password.length < 6) { err.textContent = tr("La contraseña debe tener al menos 6 caracteres."); err.style.display = "block"; return; }
   const r = await fetch(`${API}/api/admin/usuarios`, {
     method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
     body: JSON.stringify({ nombre, username, password, rol, planta: planta || null })
@@ -108,7 +108,7 @@ async function crearUsuario() {
     cargarUsuarios();
   } else {
     const d = await r.json();
-    err.textContent = d.detail || "Error al crear usuario"; err.style.display = "block";
+    err.textContent = trError(d, "Error al crear usuario"); err.style.display = "block";
   }
 }
 

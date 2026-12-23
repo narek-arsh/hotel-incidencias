@@ -1,11 +1,20 @@
 function setLang(l) {
   lang = l;
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
+  localStorage.setItem('hotel_idioma_huesped', l);
   applyTranslations();
+  if (document.getElementById('stepMis').classList.contains('active')) verMisSolicitudes();
 }
 
 function applyTranslations() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  if (habitacion) document.getElementById('h-title').textContent = `Hotel Demo · ${t('habitacion')} ${habitacion}`;
+  document.querySelectorAll('.lbl-fotos').forEach(l => {
+    l.childNodes[0].textContent = t('fotos') + ' ';
+    l.querySelector('.opt-label').textContent = t('fotos_opcional');
+  });
+  for (const id of ['btn-add-foto-mant', 'btn-add-foto-limp']) document.getElementById(id).textContent = t('anadir_foto');
+  document.getElementById('lbl-opcional-limp').textContent = t('opcional');
   document.getElementById('h-subtitle').textContent = t('subtitle');
   document.getElementById('lbl-tipo-solicitud').textContent = t('tipo_solicitud');
   document.getElementById('lbl-mant-title').textContent = t('mant_title');

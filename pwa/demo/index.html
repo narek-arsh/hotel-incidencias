@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#9E312C">
 <meta name="robots" content="noindex">
-<title>Hotel Demo · Demo interactiva</title>
+<title>Hotel Demo · Demo</title>
 <link rel="icon" href="/icon-192.png">
 <link rel="stylesheet" href="/static/demo/demo.css">
 </head>
@@ -16,6 +16,11 @@
     <img src="/logo-login.png" alt="" width="72" height="72">
     <h1>Hotel Demo</h1>
     <p class="intro">Elige cómo quieres entrar. Sin registro ni contraseña.</p>
+    <div class="idiomas" role="group" aria-label="Idioma">
+      <button type="button" data-idioma-boton="es">Español</button>
+      <button type="button" data-idioma-boton="en">English</button>
+      <button type="button" data-idioma-boton="pt">Português</button>
+    </div>
     <p id="aviso" role="alert" hidden></p>
 
     <div id="seguir" hidden>
@@ -58,6 +63,8 @@
   </div>
 </div>
 
+<script src="/static/js/textos.js"></script>
+<script src="/static/js/idioma.js"></script>
 <script src="/static/demo/portada.js"></script>
 </body>
 </html>

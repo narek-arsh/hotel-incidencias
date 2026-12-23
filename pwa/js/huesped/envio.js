@@ -22,7 +22,7 @@ async function enviarMant() {
       })
     });
     const d = await r.json();
-    if (!r.ok) { err.textContent = d.detail || t('err_conexion'); err.style.display = 'block'; return; }
+    if (!r.ok) { err.textContent = typeof d.detail === 'string' ? trServidor(d.detail, lang) : t('err_conexion'); err.style.display = 'block'; return; }
     if (fotosMant.length) await subirFotosHuesped(d.id, fotosMant);
     mostrarExito(d.codigo);
   } catch { err.textContent = t('err_conexion'); err.style.display = 'block'; }
@@ -53,7 +53,7 @@ async function enviarLimp() {
       })
     });
     const d = await r.json();
-    if (!r.ok) { err.textContent = d.detail || t('err_conexion'); err.style.display = 'block'; return; }
+    if (!r.ok) { err.textContent = typeof d.detail === 'string' ? trServidor(d.detail, lang) : t('err_conexion'); err.style.display = 'block'; return; }
     if (fotosLimp.length) await subirFotosHuesped(d.id, fotosLimp);
     mostrarExito(d.codigo);
   } catch { err.textContent = t('err_conexion'); err.style.display = 'block'; }

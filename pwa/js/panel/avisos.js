@@ -1,7 +1,7 @@
 // ── Mis avisos ────────────────────────────────────────────────
 async function cargarMis() {
   const l = document.getElementById("mis-lista");
-  avisoEnLista(l, "loading", "Cargando...");
+  avisoEnLista(l, "loading", tr("Cargando..."));
   try {
     const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
     if (r.status === 401) { logout(); return; }
@@ -17,21 +17,21 @@ async function cargarMis() {
       const propias = data.filter(i => i.reporter && i.reporter.id === usuario.id && i.estado !== "resuelto");
       let html = "";
       if (asignadas.length) {
-        html += `<span class="section-label">Asignadas a ti</span>` + asignadas.map(i => cardHtml(i, true, false)).join("");
+        html += `<span class="section-label">${tr("Asignadas a ti")}</span>` + asignadas.map(i => cardHtml(i, true, false)).join("");
       }
       if (propias.length) {
-        html += `<span class="section-label" style="margin-top:${asignadas.length ? '18px' : '0'}">Tus avisos pendientes</span>` + propias.map(i => cardHtml(i, true, false)).join("");
+        html += `<span class="section-label" style="margin-top:${asignadas.length ? '18px' : '0'}">${tr("Tus avisos pendientes")}</span>` + propias.map(i => cardHtml(i, true, false)).join("");
       }
-      l.innerHTML = html || '<div class="empty">No tienes tareas pendientes ahora mismo.</div>';
+      l.innerHTML = html || `<div class="empty">${tr("No tienes tareas pendientes ahora mismo.")}</div>`;
     } else {
-      l.innerHTML = data.length ? data.map(i => cardHtml(i, true, false)).join("") : '<div class="empty">No has enviado ningún aviso todavía.</div>';
+      l.innerHTML = data.length ? data.map(i => cardHtml(i, true, false)).join("") : `<div class="empty">${tr("No has enviado ningún aviso todavía.")}</div>`;
     }
-  } catch { avisoEnLista(l, "empty", "Error de conexión."); }
+  } catch { avisoEnLista(l, "empty", tr("Error de conexión.")); }
 }
 
 async function cargarHistorico() {
   const l = document.getElementById("historico-lista");
-  avisoEnLista(l, "loading", "Cargando...");
+  avisoEnLista(l, "loading", tr("Cargando..."));
   try {
     const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
     if (r.status === 401) { logout(); return; }
@@ -41,12 +41,12 @@ async function cargarHistorico() {
     const reportes = data.filter(i => i.reporter && i.reporter.id === usuario.id && i.estado === "resuelto");
     let html = "";
     if (finalizadas.length) {
-      html += `<span class="section-label">Trabajos finalizados</span>` + finalizadas.map(i => cardHtml(i, true, false)).join("");
+      html += `<span class="section-label">${tr("Trabajos finalizados")}</span>` + finalizadas.map(i => cardHtml(i, true, false)).join("");
     }
     if (reportes.length) {
-      html += `<span class="section-label" style="margin-top:${finalizadas.length ? '18px' : '0'}">Tus reportes resueltos</span>` + reportes.map(i => cardHtml(i, true, false)).join("");
+      html += `<span class="section-label" style="margin-top:${finalizadas.length ? '18px' : '0'}">${tr("Tus reportes resueltos")}</span>` + reportes.map(i => cardHtml(i, true, false)).join("");
     }
-    l.innerHTML = html || '<div class="empty">Todavía no hay nada en tu histórico.</div>';
-  } catch { avisoEnLista(l, "empty", "Error de conexión."); }
+    l.innerHTML = html || `<div class="empty">${tr("Todavía no hay nada en tu histórico.")}</div>`;
+  } catch { avisoEnLista(l, "empty", tr("Error de conexión.")); }
 }
 

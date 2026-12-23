@@ -2,20 +2,20 @@
 let filtroGobSel = "todos";
 
 function buildFiltrosGob() {
-  const opts = [["todos","Todos"],["recibido","Recibidos"],["asignado","Asignados"],["en_curso","En curso"],["resuelto","Resueltos"]];
+  const opts = [["todos",tr("Todos")],["recibido",tr("Recibidos")],["asignado",tr("Asignados")],["en_curso",tr("En curso")],["resuelto",tr("Resueltos")]];
   document.getElementById("filtros-gob").innerHTML = opts.map(([k,l]) => `<span class="chip ${k===filtroGobSel?'sel':''}" onclick="setFiltroGob('${k}')">${l}</span>`).join("");
 }
 function setFiltroGob(f) { filtroGobSel = f; buildFiltrosGob(); renderTodasGob(); }
 
 async function cargarTodasGob() {
   const l = document.getElementById("todas-gob-lista");
-  avisoEnLista(l, "loading", "Cargando...");
+  avisoEnLista(l, "loading", tr("Cargando..."));
   try {
     const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
     if (r.status === 401) { logout(); return; }
     cache = await r.json();
     renderTodasGob();
-  } catch { avisoEnLista(l, "empty", "Error de conexión."); }
+  } catch { avisoEnLista(l, "empty", tr("Error de conexión.")); }
 }
 
 function renderTodasGob() {
@@ -26,7 +26,7 @@ function renderTodasGob() {
   } else {
     incs = incs.filter(i => i.estado === filtroGobSel);
   }
-  l.innerHTML = incs.length ? incs.map(i => cardHtml(i, true, false)).join("") : '<div class="empty">Sin incidencias en esta categoría.</div>';
+  l.innerHTML = incs.length ? incs.map(i => cardHtml(i, true, false)).join("") : `<div class="empty">${tr("Sin incidencias en esta categoría.")}</div>`;
 }
 
 let limpiadorasCache = [];
@@ -35,11 +35,11 @@ function verDetalleLimpiadora(id) {
   fotoComentarioSel = null;
   const inc = cache.find(i => i.id === id);
   if (!inc) return;
-  const tipo = inc.tipo_solicitud === "limpieza" ? (TIPOS_LIMPIEZA[inc.tipo_limpieza] || "🧹 Solicitud de limpieza") : (inc.tipo === "otro" ? (inc.descripcion||"Otro") : (TIPOS[inc.tipo]||inc.tipo));
+  const tipo = inc.tipo_solicitud === "limpieza" ? (TIPOS_LIMPIEZA[inc.tipo_limpieza] || tr("🧹 Solicitud de limpieza")) : (inc.tipo === "otro" ? (inc.descripcion||tr("Otro")) : (TIPOS[inc.tipo]||inc.tipo));
   const fotos = (inc.fotos||[]).map(f=>`<div class="foto-thumb"><img src="${esc(f.url)}" onclick="openFotoViewer(this.src)"></div>`).join("");
   const comentarios = inc.comentarios_internos || [];
   const esPropia = inc.reporter && inc.reporter.id === usuario.id;
-  const autorApertura = esPropia ? "Tu aviso inicial" : (inc.nombre_huesped ? `Huésped: ${inc.nombre_huesped}` : (inc.reporter?.nombre || "Reportante"));
+  const autorApertura = esPropia ? tr("Tu aviso inicial") : (inc.nombre_huesped ? tr("Huésped: {nombre}", {nombre: inc.nombre_huesped}) : (inc.reporter?.nombre || tr("Reportante")));
   const gestiona = puedeGestionarJS(inc);
   const puedeComentar = puedeComentarJS(inc);
   const puedeAsignar = usuario.rol === "gobernanta" && inc.tipo_solicitud === "limpieza";
@@ -47,47 +47,47 @@ function verDetalleLimpiadora(id) {
   estadoPendienteGob = inc.estado;
 
   document.getElementById("sheet-detalle-body").innerHTML = `
-    <div class="sheet-title">Hab. ${esc(inc.habitacion)} — ${esc(tipo)}<button type="button" class="sheet-close" onclick="closeSheet('sheet-detalle')">×</button></div>
+    <div class="sheet-title">${esc(tr("Hab. {n}", {n: inc.habitacion}))} — ${esc(tipo)}<button type="button" class="sheet-close" onclick="closeSheet('sheet-detalle')">×</button></div>
     <p style="font-size:11px;color:var(--slate);margin-bottom:10px">${esc(inc.codigo)}${!esPropia && inc.reporter ? ' · ' + esc(inc.reporter.nombre) : ''}</p>
-    ${inc.asignado ? `<p style="font-size:12px;color:var(--slate);margin-bottom:14px">Asignada a <b>${esc(inc.asignado.nombre)}</b></p>` : ""}
+    ${inc.asignado ? `<p style="font-size:12px;color:var(--slate);margin-bottom:14px">${tr("Asignada a")} <b>${esc(inc.asignado.nombre)}</b></p>` : ""}
     ${gestiona ? `
-      <span class="section-label">Estado actual: ${ESTADOS[inc.estado]||inc.estado}</span>
+      <span class="section-label">${tr("Estado actual: {estado}", {estado: ESTADOS[inc.estado]||inc.estado})}</span>
       <div class="estado-grid" id="estado-grid-gob" style="margin-bottom:14px">
         ${estados.map(e=>`<button type="button" class="estado-btn ${inc.estado===e?'sel-'+e:''}" data-estado="${e}" onclick="selEstadoGob(this)">${ESTADOS[e]}</button>`).join("")}
       </div>
     ` : `
-      <span class="section-label">Estado</span>
+      <span class="section-label">${tr("Estado")}</span>
       <div style="margin-bottom:16px"><span class="badge badge-${inc.estado}" style="font-size:11px;padding:5px 10px">${ESTADOS[inc.estado]||inc.estado}</span></div>
     `}
     ${puedeAsignar ? `
-      <span class="section-label">Asignar a limpiadora</span>
+      <span class="section-label">${tr("Asignar a limpiadora")}</span>
       <div style="display:flex;gap:6px;margin-bottom:14px">
-        <select id="sel-limpiadora-${id}" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px"><option value="">Cargando...</option></select>
-        <button type="button" class="btn btn-secondary btn-sm" style="width:auto;padding:0 14px;margin-top:0" onclick="asignarLimpiadora(${id})">Asignar</button>
+        <select id="sel-limpiadora-${id}" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px"><option value="">${tr("Cargando...")}</option></select>
+        <button type="button" class="btn btn-secondary btn-sm" style="width:auto;padding:0 14px;margin-top:0" onclick="asignarLimpiadora(${id})">${tr("Asignar")}</button>
       </div>
     ` : ""}
     ${inc.origen === "huesped" && gestiona ? `
-      <span class="section-label">Nota para el cliente <span style="text-transform:none;font-weight:400">(el huésped la ve traducida a su idioma)</span></span>
+      <span class="section-label">${tr("Nota para el cliente")} <span style="text-transform:none;font-weight:400">${tr("(el huésped la ve traducida a su idioma)")}</span></span>
       <div class="field" style="margin-bottom:14px">
-        <textarea id="nota-cliente-inp" rows="2" placeholder="Ej: Ya hemos repuesto las toallas, gracias por avisarnos.">${esc(inc.nota_cliente)}</textarea>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="guardarNotaCliente(${id})" style="margin-top:6px">Enviar nota al cliente</button>
+        <textarea id="nota-cliente-inp" rows="2" placeholder="${tr("Ej: Ya hemos repuesto las toallas, gracias por avisarnos.")}">${esc(inc.nota_cliente)}</textarea>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="guardarNotaCliente(${id})" style="margin-top:6px">${tr("Enviar nota al cliente")}</button>
       </div>
     ` : ""}
-    <span class="section-label">Conversación</span>
-    <div style="margin-bottom:10px">${comentariosInternosHtml(comentarios, inc.origen === "huesped" ? inc.descripcion : inc.notas, autorApertura, inc.id, inc.idioma)}</div>
+    <span class="section-label">${tr("Conversación")}</span>
+    <div style="margin-bottom:10px">${comentariosInternosHtml(comentarios, inc.origen === "huesped" ? inc.descripcion : inc.notas, autorApertura, inc.id)}</div>
     ${puedeComentar ? `
       <div class="field" style="margin-bottom:14px">
-        <textarea id="nuevo-comentario-gob" rows="2" placeholder="Escribe un mensaje..."></textarea>
+        <textarea id="nuevo-comentario-gob" rows="2" placeholder="${tr("Escribe un mensaje...")}"></textarea>
         <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
           <input type="file" id="foto-comentario-inp" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none" onchange="onFotoComentarioSel(event)">
-          <button type="button" onclick="document.getElementById('foto-comentario-inp').click()" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;cursor:pointer;color:var(--slate)">📎 Adjuntar foto</button>
+          <button type="button" onclick="document.getElementById('foto-comentario-inp').click()" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;cursor:pointer;color:var(--slate)">${tr("📎 Adjuntar foto")}</button>
           <span id="foto-comentario-nombre" style="font-size:11px;color:var(--slate)"></span>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="enviarComentarioGob(${id})" style="margin-top:6px">Enviar mensaje</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="enviarComentarioGob(${id})" style="margin-top:6px">${tr("Enviar mensaje")}</button>
       </div>
     ` : ""}
-    ${gestiona ? `<button type="button" class="btn btn-primary" onclick="guardarEstadoGob(${id})" style="margin-bottom:18px">Guardar cambios</button>` : ""}
-    ${fotos ? `<span class="section-label">Fotos</span><div class="foto-grid">${fotos}</div>` : ""}
+    ${gestiona ? `<button type="button" class="btn btn-primary" onclick="guardarEstadoGob(${id})" style="margin-bottom:18px">${tr("Guardar cambios")}</button>` : ""}
+    ${fotos ? `<span class="section-label">${tr("Fotos")}</span><div class="foto-grid">${fotos}</div>` : ""}
   `;
   openSheet("sheet-detalle");
   if (puedeAsignar) cargarLimpiadorasEnSelect(id, inc.asignado?.id);
@@ -109,8 +109,8 @@ async function guardarEstadoGob(id) {
     body: JSON.stringify({estado: estadoPendienteGob, nota_cliente: notaCliente})
   });
   if (!r.ok) {
-    let msg = "No se pudo guardar el cambio de estado.";
-    try { const d = await r.json(); if (d.detail) msg = d.detail; } catch {}
+    let msg = tr("No se pudo guardar el cambio de estado.");
+    try { const d = await r.json(); if (d.detail) msg = trError(d); } catch {}
     alert(msg);
     return;
   }
@@ -134,9 +134,9 @@ async function cargarLimpiadorasEnSelect(id, asignadoActualId) {
       const r = await fetch(`${API}/api/admin/limpiadoras`, {headers:{"Authorization":`Bearer ${token}`}});
       if (r.ok) limpiadorasCache = await r.json();
     }
-    sel.innerHTML = '<option value="">Selecciona limpiadora...</option>' +
+    sel.innerHTML = `<option value="">${tr("Selecciona limpiadora...")}</option>` +
       limpiadorasCache.map(l => `<option value="${l.id}" ${asignadoActualId===l.id?'selected':''}>${esc(l.nombre)}${l.planta?(' · '+esc(l.planta)):''}</option>`).join("");
-  } catch { sel.innerHTML = '<option value="">Error al cargar</option>'; }
+  } catch { sel.innerHTML = `<option value="">${tr("Error al cargar")}</option>`; }
 }
 
 async function guardarNotaCliente(id) {
@@ -149,15 +149,15 @@ async function guardarNotaCliente(id) {
     body: JSON.stringify({estado: inc.estado, nota_cliente: el.value.trim()})
   });
   if (!r.ok) {
-    let msg = "No se pudo guardar la nota para el cliente.";
-    try { const d = await r.json(); if (d.detail) msg = d.detail; } catch {}
+    let msg = tr("No se pudo guardar la nota para el cliente.");
+    try { const d = await r.json(); if (d.detail) msg = trError(d); } catch {}
     alert(msg);
     return;
   }
   const upd = await r.json();
   const idx = cache.findIndex(i => i.id === id);
   if (idx >= 0) cache[idx] = upd;
-  alert("Nota enviada al cliente.");
+  alert(tr("Nota enviada al cliente."));
 }
 
 async function asignarLimpiadora(id) {
@@ -169,8 +169,8 @@ async function asignarLimpiadora(id) {
     body: JSON.stringify({usuario_id: parseInt(usuarioId)})
   });
   if (!r.ok) {
-    let msg = "No se pudo asignar.";
-    try { const d = await r.json(); if (d.detail) msg = d.detail; } catch {}
+    let msg = tr("No se pudo asignar.");
+    try { const d = await r.json(); if (d.detail) msg = trError(d); } catch {}
     alert(msg);
     return;
   }
