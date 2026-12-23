@@ -4,6 +4,7 @@ La demo se activa al arrancar, así que se prueba en un servidor aparte con MODO
 """
 
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -154,6 +155,14 @@ class TestDemo(unittest.TestCase):
         codigos = [v.post("/api/incidencias/", json=grande, headers=cab).status_code for _ in range(45)]
         self.assertEqual(codigos[-1], 507)
         self.assertEqual(v.get("/demo/estado").status_code, 200)
+
+    def test_los_archivos_llevan_la_version_en_su_direccion(self):
+        for ruta in ("/", "/panel", f"/h/{self.a.demo['huesped']}"):
+            enlaces = re.findall(r'(?:src|href)="(/static/[^"]+)"', self.a.get(ruta).text)
+            self.assertGreater(len(enlaces), 3, ruta)
+            for enlace in enlaces:
+                self.assertRegex(enlace, r"\?v=[0-9a-f]{10}$")
+                self.assertEqual(self.a.get(enlace).status_code, 200, enlace)
 
     def test_el_qr_abre_la_misma_demo_en_otro_movil(self):
         movil = httpx.Client(base_url=self.url)

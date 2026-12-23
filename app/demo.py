@@ -13,6 +13,7 @@ reiniciar el servidor se pierden todas.
 """
 
 import asyncio
+import hashlib
 import io
 import re
 import secrets
@@ -388,18 +389,32 @@ SIN_CACHE = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
 
 
 @lru_cache
+def _version() -> str:
+    huella = hashlib.sha256()
+    for archivo in sorted(PWA.rglob("*.*")):
+        huella.update(archivo.read_bytes())
+    return huella.hexdigest()[:10]
+
+
+def _con_version(html: str) -> str:
+    """Un CDN puede guardar los .js y .css horas aunque se pida que no: al cambiar, cambia su dirección."""
+    return re.sub(r'(="/static/[^"?]+)"', rf'\1?v={_version()}"', html)
+
+
+@lru_cache
 def _html(nombre: str, extra: str) -> str:
     """La página de siempre, sin Firebase y con los cambios de la demo cargados al final."""
     html = (PWA / nombre).read_text(encoding="utf-8")
     html = re.sub(r'<script src="https://www\.gstatic\.com/firebasejs/[^"]+"></script>\s*', "", html)
     html = html.replace('<link rel="manifest" href="/manifest.json">', "")
     html = html.replace("</head>", "<script>window.MODO_DEMO = true;</script>\n</head>", 1)
-    return html.replace("</body>", f'<script src="/static/demo/{extra}"></script>\n</body>', 1)
+    return _con_version(html.replace("</body>", f'<script src="/static/demo/{extra}"></script>\n</body>', 1))
 
 
 @router.get("/")
 def portada():
-    return FileResponse(PWA / "demo" / "index.html", headers=SIN_CACHE)
+    html = (PWA / "demo" / "index.html").read_text(encoding="utf-8")
+    return HTMLResponse(_con_version(html), headers=SIN_CACHE)
 
 
 @router.get("/panel")
