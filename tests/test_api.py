@@ -185,7 +185,7 @@ class TestFlujos(Base):
         client.post(f"/api/incidencias/{primera}/comentarios", json={"texto": "Hola"}, headers=self.mante)
         db = sessionmaker(bind=engine)()
         self.addCleanup(db.close)
-        db.add(FotoIncidencia(incidencia_id=primera, url="https://ejemplo.com/foto.jpg"))
+        db.add(FotoIncidencia(incidencia_id=primera, url="https://res.cloudinary.com/pruebas/foto.jpg"))
         db.commit()
         self.assertEqual(client.delete(f"/api/incidencias/{primera}", headers=self.admin).status_code, 200)
         for modelo in (CambioEstado, ComentarioInterno, FotoIncidencia):

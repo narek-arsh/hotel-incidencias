@@ -38,7 +38,7 @@ class TestFotos(Base):
         hab = self.crear_habitacion(f"P-{self.numero}")
         inc = self.solicitud_huesped(hab["token"], tipo_solicitud="limpieza")
         self.rutas = [(f"/h/{hab['token']}/fotos/{inc['id']}", {}), (f"/api/fotos/{inc['id']}", self.admin)]
-        parche = mock.patch("cloudinary.uploader.upload", return_value={"secure_url": "https://ejemplo.com/f.jpg"})
+        parche = mock.patch("cloudinary.uploader.upload", return_value={"secure_url": "https://res.cloudinary.com/pruebas/f.jpg"})
         self.subida = parche.start()
         self.addCleanup(parche.stop)
 
