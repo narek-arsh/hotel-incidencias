@@ -18,9 +18,9 @@
 </div>
 
 <div class="lang-bar">
-  <button type="button" class="lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
-  <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
-  <button type="button" class="lang-btn" data-lang="pt" onclick="setLang('pt')">Português</button>
+  <button type="button" class="lang-btn" data-lang="es" data-click="setLang" data-args="es">Español</button>
+  <button type="button" class="lang-btn" data-lang="en" data-click="setLang" data-args="en">English</button>
+  <button type="button" class="lang-btn" data-lang="pt" data-click="setLang" data-args="pt">Português</button>
 </div>
 
 <div class="content">
@@ -34,24 +34,24 @@
       <input type="text" id="f-nombre-onboarding" maxlength="100" placeholder="">
     </div>
     <div id="err-onboarding" class="err" style="display:none"></div>
-    <button type="button" class="btn btn-primary" id="btn-continuar-onboarding" onclick="guardarPerfilInicial()"></button>
+    <button type="button" class="btn btn-primary" id="btn-continuar-onboarding" data-click="guardarPerfilInicial"></button>
   </div>
 
   <!-- STEP 1: Tipo de solicitud -->
   <div id="step1" class="step active">
     <span class="section-label" id="lbl-tipo-solicitud">¿Qué necesitas?</span>
-    <div class="card" id="card-mant" onclick="selSolicitud('mantenimiento')">
+    <div class="card" id="card-mant" data-click="selSolicitud" data-args="mantenimiento">
       <div class="card-icon">🔧</div>
       <div class="card-title" id="lbl-mant-title">Algo no funciona</div>
       <div class="card-desc" id="lbl-mant-desc">Avería, rotura o problema técnico en la habitación</div>
     </div>
-    <div class="card" id="card-limp" onclick="selSolicitud('limpieza')">
+    <div class="card" id="card-limp" data-click="selSolicitud" data-args="limpieza">
       <div class="card-icon">🧹</div>
       <div class="card-title" id="lbl-limp-title">Limpieza o reposición</div>
       <div class="card-desc" id="lbl-limp-desc">Toallas, amenities, cambio de ropa de cama u otras necesidades</div>
     </div>
     <div class="mis-link-wrap" id="mis-link-wrap">
-      <button type="button" class="mis-link" onclick="verMisSolicitudes()" id="link-mis-solicitudes">📋 Mis solicitudes</button>
+      <button type="button" class="mis-link" data-click="verMisSolicitudes" id="link-mis-solicitudes">📋 Mis solicitudes</button>
     </div>
   </div>
 
@@ -75,13 +75,13 @@
     </div>
     <div class="field">
       <label class="field-label lbl-fotos">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
-      <input type="file" id="f-fotos-mant" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" onchange="onFotosSel(event,'mant')">
+      <input type="file" id="f-fotos-mant" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" data-change="onFotosSel" data-args="$ev|mant">
       <div class="foto-grid" id="fotos-grid-mant"></div>
-      <button type="button" class="btn btn-secondary" style="margin-top:0" onclick="document.getElementById('f-fotos-mant').click()" id="btn-add-foto-mant">+ Añadir foto</button>
+      <button type="button" class="btn btn-secondary" style="margin-top:0" data-click="pulsar" data-args="f-fotos-mant" id="btn-add-foto-mant">+ Añadir foto</button>
     </div>
     <div id="err-mant" class="err" style="display:none"></div>
-    <button type="button" class="btn btn-primary" id="btn-send-mant" onclick="enviarMant()"></button>
-    <button type="button" class="btn btn-secondary" onclick="goBack()"></button>
+    <button type="button" class="btn btn-primary" id="btn-send-mant" data-click="enviarMant"></button>
+    <button type="button" class="btn btn-secondary" data-click="goBack"></button>
   </div>
 
   <!-- STEP 2b: Detalles limpieza -->
@@ -104,13 +104,13 @@
     </div>
     <div class="field">
       <label class="field-label lbl-fotos">Fotos <span class="opt-label">(opcional, máx. 3)</span></label>
-      <input type="file" id="f-fotos-limp" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" onchange="onFotosSel(event,'limp')">
+      <input type="file" id="f-fotos-limp" accept="image/jpeg,image/png,image/webp" capture="environment" multiple style="display:none" data-change="onFotosSel" data-args="$ev|limp">
       <div class="foto-grid" id="fotos-grid-limp"></div>
-      <button type="button" class="btn btn-secondary" style="margin-top:0" onclick="document.getElementById('f-fotos-limp').click()" id="btn-add-foto-limp">+ Añadir foto</button>
+      <button type="button" class="btn btn-secondary" style="margin-top:0" data-click="pulsar" data-args="f-fotos-limp" id="btn-add-foto-limp">+ Añadir foto</button>
     </div>
     <div id="err-limp" class="err" style="display:none"></div>
-    <button type="button" class="btn btn-primary" id="btn-send-limp" onclick="enviarLimp()"></button>
-    <button type="button" class="btn btn-secondary" onclick="goBack()"></button>
+    <button type="button" class="btn btn-primary" id="btn-send-limp" data-click="enviarLimp"></button>
+    <button type="button" class="btn btn-secondary" data-click="goBack"></button>
   </div>
 
   <!-- STEP 3: Confirmación -->
@@ -125,9 +125,9 @@
       </div>
       <div id="aviso-fotos" class="aviso-fotos" role="alert" style="display:none">
         <span id="aviso-fotos-texto"></span>
-        <button type="button" class="btn btn-secondary" id="btn-reintentar-fotos" onclick="reintentarFotos()"></button>
+        <button type="button" class="btn btn-secondary" id="btn-reintentar-fotos" data-click="reintentarFotos"></button>
       </div>
-      <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-top:24px;max-width:200px;margin-left:auto;margin-right:auto" id="btn-nueva"></button>
+      <button type="button" class="btn btn-secondary" data-click="resetForm" style="margin-top:24px;max-width:200px;margin-left:auto;margin-right:auto" id="btn-nueva"></button>
     </div>
   </div>
 
@@ -135,12 +135,13 @@
   <div id="stepMis" class="step">
     <span class="section-label" id="lbl-mis-solicitudes">Mis solicitudes</span>
     <div id="mis-solicitudes-lista"></div>
-    <button type="button" class="btn btn-secondary" onclick="showStep('step1')" style="margin-top:10px" id="btn-volver-mis"></button>
+    <button type="button" class="btn btn-secondary" data-click="showStep" data-args="step1" style="margin-top:10px" id="btn-volver-mis"></button>
   </div>
 
 </div>
 
 <script src="/static/js/comun.js"></script>
+<script src="/static/js/acciones.js"></script>
 <script src="/static/js/textos.js"></script>
 <script src="/static/js/idioma.js"></script>
 <script src="/static/js/huesped/estado.js"></script>

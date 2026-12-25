@@ -3,7 +3,7 @@ async function cargarMis() {
   const l = document.getElementById("mis-lista");
   avisoEnLista(l, "loading", tr("Cargando..."));
   try {
-    const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/incidencias/`);
     if (r.status === 401) { logout(); return; }
     let data = await r.json();
     // Gobernanta ve todas desde la API; aquí filtramos solo lo que ella misma reportó
@@ -33,7 +33,7 @@ async function cargarHistorico() {
   const l = document.getElementById("historico-lista");
   avisoEnLista(l, "loading", tr("Cargando..."));
   try {
-    const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/incidencias/`);
     if (r.status === 401) { logout(); return; }
     const data = await r.json();
     cache = data;

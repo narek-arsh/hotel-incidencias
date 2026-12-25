@@ -1,7 +1,7 @@
 // ── Init ──────────────────────────────────────────────────────
 window.addEventListener("load", () => {
   if ("serviceWorker" in navigator && !window.MODO_DEMO) navigator.serviceWorker.register("/sw.js");
-  if (token && usuario) showApp();
+  if (usuario) showApp();
 });
 
 // ── Login ─────────────────────────────────────────────────────
@@ -18,8 +18,7 @@ async function doLogin() {
     const r = await fetch(`${API}/api/auth/login`, { method: "POST", headers: {"Content-Type":"application/x-www-form-urlencoded"}, body: fd });
     const d = await r.json();
     if (!r.ok) { err.textContent = trError(d); err.style.display = "block"; return; }
-    token = d.access_token; usuario = d.usuario;
-    localStorage.setItem("hotel_token", token);
+    usuario = d.usuario;
     localStorage.setItem("hotel_user", JSON.stringify(usuario));
     showApp();
   } catch { err.textContent = tr("Error de conexión"); err.style.display = "block"; }
@@ -71,5 +70,8 @@ function showScreen(n) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById("screen-" + n).classList.add("active");
 }
-function logout() { localStorage.removeItem("hotel_token"); localStorage.removeItem("hotel_user"); token = null; usuario = null; location.reload(); }
+async function logout() {
+  await fetch(`${API}/api/auth/logout`, { method: "POST" }).catch(() => {});
+  localStorage.removeItem("hotel_user"); usuario = null; location.reload();
+}
 

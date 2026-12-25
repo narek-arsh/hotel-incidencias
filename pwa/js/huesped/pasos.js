@@ -1,14 +1,14 @@
 function buildTipoGrid() {
   const tipos = ['bombilla','puerta','fontaneria','calefaccion','mueble','otro'];
   document.getElementById('tipo-grid').innerHTML = tipos.map(tp =>
-    `<button type="button" class="type-btn ${tipoMantSel===tp?'sel':''}" onclick="selTipoMant('${tp}')">${t('tipos')[tp]}</button>`
+    `<button type="button" class="type-btn ${tipoMantSel===tp?'sel':''}" data-click="selTipoMant" data-args="${esc(tp)}">${t('tipos')[tp]}</button>`
   ).join('');
 }
 
 function buildTipoGridLimp() {
   const tipos = ['toallas','sabanas','amenities','limpieza_general','otro'];
   document.getElementById('tipo-grid-limp').innerHTML = tipos.map(tp =>
-    `<button type="button" class="type-btn ${tipoLimpSel===tp?'sel':''}" onclick="selTipoLimp('${tp}')">${t('tipos_limp')[tp]}</button>`
+    `<button type="button" class="type-btn ${tipoLimpSel===tp?'sel':''}" data-click="selTipoLimp" data-args="${esc(tp)}">${t('tipos_limp')[tp]}</button>`
   ).join('');
 }
 

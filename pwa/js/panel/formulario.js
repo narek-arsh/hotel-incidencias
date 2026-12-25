@@ -1,7 +1,7 @@
 // ── Habitaciones para el formulario (select) ───────────────────
 async function cargarHabitacionesParaForm() {
   try {
-    const r = await fetch(`${API}/api/admin/habitaciones`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/admin/habitaciones`);
     if (!r.ok) return;
     const data = await r.json();
     const sel = document.getElementById("f-hab");
@@ -27,7 +27,7 @@ function renderFotosGrid() {
   fotosNuevas.forEach(f => {
     const d = document.createElement("div"); d.className = "foto-thumb";
     const url = URL.createObjectURL(f);
-    d.innerHTML = `<img src="${url}" onclick="openFotoViewer('${url}')">`;
+    d.innerHTML = `<img src="${url}" data-click="openFotoViewer" data-args="$src">`;
     g.appendChild(d);
   });
   if (fotosNuevas.length < 3) {
@@ -52,7 +52,7 @@ async function enviar() {
   try {
     const r = await fetch(`${API}/api/incidencias/`, {
       method: "POST",
-      headers: {"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+      headers: {"Content-Type":"application/json"},
       body: JSON.stringify({habitacion:hab, tipo:tipoSel, descripcion:tipoSel==="otro"?desc:null, notas:notas||null})
     });
     if (r.status === 401) { logout(); return; }

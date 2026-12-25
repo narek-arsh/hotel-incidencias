@@ -26,7 +26,7 @@ def _copia_limpia(contenido: bytes) -> bytes:
         if img.width * img.height > MAX_PIXELES:
             raise ValueError("demasiados píxeles")
         img.draft("RGB", (MAX_LADO, MAX_LADO))
-        img = ImageOps.exif_transpose(img).convert("RGB")  # la endereza antes de perder ese dato
+        img = (ImageOps.exif_transpose(img) or img).convert("RGB")  # la endereza antes de perder ese dato
         img.thumbnail((MAX_LADO, MAX_LADO))
         # Lienzo nuevo: no arrastra metadatos del original
         limpia = Image.new("RGB", img.size)

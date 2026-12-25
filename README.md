@@ -1,5 +1,21 @@
 # Gestión de incidencias para hoteles (prototipo)
 
+**[Probar la demo](https://hotel-incidencias.narek.es/)** · sin registro, con datos ficticios · *Live demo, no sign-up* · *Demo sem cadastro*
+
+![Huésped y personal a la vez: el aviso llega al panel](docs/demo.png)
+
+| Huésped, desde el QR | Ficha de una incidencia |
+|---|---|
+| <img src="docs/huesped.png" alt="Página del huésped en el móvil" width="240"> | <img src="docs/detalle.png" alt="Prioridad, estado, nota y conversación" width="520"> |
+
+- QR por habitación: el huésped avisa sin instalar nada ni crear cuenta
+- Cuatro perfiles con permisos distintos y avisos en tiempo real
+- Español, inglés y portugués de Brasil
+- Sesión en cookie `HttpOnly`, política de contenido (CSP) y freno a quien prueba contraseñas
+- Pruebas de API y de navegador, sobre SQLite y PostgreSQL
+
+Hecho con ayuda de IA (Claude Code).
+
 [Español](#español) · [English](#english) · [Português](#português)
 
 ---
@@ -18,7 +34,7 @@ Prototipo de una herramienta de incidencias y limpieza para un hotel. El huéspe
 - Fotos de la incidencia (Cloudinary) y alta de habitaciones y usuarios desde el panel.
 - Aplicación web instalable en el móvil (PWA).
 
-**Cómo está hecho:** FastAPI + SQLAlchemy, PostgreSQL (o SQLite para probar), migraciones con Alembic y una interfaz web en HTML y JavaScript sin framework, separada por temas en `pwa/js` y `pwa/css`. Las contraseñas van con bcrypt y las sesiones con JWT.
+**Cómo está hecho:** FastAPI + SQLAlchemy, PostgreSQL (o SQLite para probar), migraciones con Alembic y una interfaz web en HTML y JavaScript sin framework, separada por temas en `pwa/js` y `pwa/css`. Las contraseñas van con bcrypt. La sesión es un JWT que la web guarda en una cookie `HttpOnly`, y una política de contenido (CSP) impide ejecutar código escrito dentro de la página.
 
 **Probarlo en local**
 
@@ -69,7 +85,7 @@ Prototype of a maintenance and housekeeping tool for a hotel. The guest scans th
 - Photos on each issue (Cloudinary) and room and user management from the panel.
 - A web app that installs on the phone (PWA).
 
-**How it is built:** FastAPI + SQLAlchemy, PostgreSQL (or SQLite for trying it out), Alembic migrations and a web interface in plain HTML and JavaScript, split by topic in `pwa/js` and `pwa/css`. Passwords use bcrypt and sessions use JWT.
+**How it is built:** FastAPI + SQLAlchemy, PostgreSQL (or SQLite for trying it out), Alembic migrations and a web interface in plain HTML and JavaScript, split by topic in `pwa/js` and `pwa/css`. Passwords use bcrypt. The session is a JWT that the web app keeps in an `HttpOnly` cookie, and a content security policy (CSP) stops code written into the page from running.
 
 **Try it locally**
 
@@ -120,7 +136,7 @@ Protótipo de uma ferramenta de ocorrências e limpeza para um hotel. O hóspede
 - Fotos da ocorrência (Cloudinary) e criação de quartos e usuários pelo painel.
 - Aplicação web instalável no celular (PWA).
 
-**Como foi feito:** FastAPI + SQLAlchemy, PostgreSQL (ou SQLite para testar), migrações com Alembic e uma interface web em HTML e JavaScript simples, separada por temas em `pwa/js` e `pwa/css`. As senhas usam bcrypt e as sessões usam JWT.
+**Como foi feito:** FastAPI + SQLAlchemy, PostgreSQL (ou SQLite para testar), migrações com Alembic e uma interface web em HTML e JavaScript simples, separada por temas em `pwa/js` e `pwa/css`. As senhas usam bcrypt. A sessão é um JWT que a aplicação guarda em um cookie `HttpOnly`, e uma política de conteúdo (CSP) impede a execução de código escrito dentro da página.
 
 **Testar localmente**
 

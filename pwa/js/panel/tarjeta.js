@@ -33,11 +33,11 @@ function cardHtml(inc, withAction = false, mantView = false) {
   const fecha = parseUTC(inc.creado_en);
   const diff = Math.floor((Date.now()-fecha)/60000);
   const ft = diff < 60 ? tr("hace {n}m", {n: diff}) : diff < 1440 ? tr("hace {n}h", {n: Math.floor(diff/60)}) : fecha.toLocaleDateString(LOCALES[IDIOMA]);
-  const fotos = (inc.fotos||[]).map(f=>`<img src="${esc(f.url)}" onclick="openFotoViewer(this.src)" style="width:44px;height:44px;object-fit:cover;border-radius:3px;border:1px solid var(--border);cursor:pointer">`).join("");
+  const fotos = (inc.fotos||[]).map(f=>`<img src="${esc(f.url)}" data-click="openFotoViewer" data-args="$src" style="width:44px;height:44px;object-fit:cover;border-radius:3px;border:1px solid var(--border);cursor:pointer">`).join("");
   const gestionable = mantView ? true : puedeGestionarJS(inc);
   const btnLabel = gestionable ? tr("Gestionar") : tr("Ver detalle");
-  const btnFn = mantView ? `abrirDetalle(${inc.id})` : `verDetalleLimpiadora(${inc.id})`;
-  const btn = withAction ? `<button type="button" onclick="${btnFn}" style="margin-top:10px;width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--slate-bg);font-size:11px;font-weight:600;color:var(--ink);cursor:pointer">${btnLabel}</button>` : "";
+  const btnFn = mantView ? "abrirDetalle" : "verDetalleLimpiadora";
+  const btn = withAction ? `<button type="button" data-click="${btnFn}" data-args="${inc.id}" style="margin-top:10px;width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--slate-bg);font-size:11px;font-weight:600;color:var(--ink);cursor:pointer">${btnLabel}</button>` : "";
   const huespedBadge = esHuesped ? `<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:2px;background:#EDE4F7;color:#6B3FA0;text-transform:uppercase">${tr("Huésped")}</span>` : "";
   const asignadoTxt = inc.asignado ? `<div style="font-size:11px;color:var(--slate);margin-top:2px">→ ${esc(inc.asignado.nombre)}</div>` : "";
   return `<div class="card" style="border-left:3px solid ${bc}">

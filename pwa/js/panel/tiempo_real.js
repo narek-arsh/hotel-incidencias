@@ -26,7 +26,6 @@ function refrescarPronto() {
 
 function conectarTiempoReal() {
   const ws = new WebSocket(API.replace(/^http/, "ws") + "/ws");
-  ws.onopen = () => ws.send(token);
   ws.onmessage = () => { esperaReconexion = 1000; refrescarPronto(); };
   ws.onclose = e => {
     if (e.code === 4001) { refrescarLista(); return; }  // sesión caducada: la API responde 401 y sale

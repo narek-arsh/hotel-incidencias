@@ -69,6 +69,8 @@ class TestPantallas(Base):
         p = contexto.new_page()
         p.set_default_timeout(8000)
         p.on("pageerror", lambda e: self.errores.append(str(e)))
+        p.on("console", lambda m: "Content Security Policy" in m.text and "://fonts." not in m.text
+             and self.errores.append(m.text))
         p.goto(self.servidor.url + ruta)
         return p
 

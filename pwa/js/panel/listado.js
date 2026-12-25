@@ -3,14 +3,14 @@ let soloLecturaGobernanta = false;
 
 function buildFiltros() {
   const opts = [["todos",tr("Todos")],["recibido",tr("Recibidos")],["asignado",tr("Asignados")],["en_curso",tr("En curso")],["esperando_material",tr("Esperando")]];
-  document.getElementById("filtros").innerHTML = opts.map(([k,l]) => `<span class="chip ${k===filtroSel?'sel':''}" onclick="setFiltro('${k}')">${l}</span>`).join("");
+  document.getElementById("filtros").innerHTML = opts.map(([k,l]) => `<span class="chip ${k===filtroSel?'sel':''}" data-click="setFiltro" data-args="${esc(k)}">${l}</span>`).join("");
 }
 function setFiltro(f) { filtroSel = f; buildFiltros(); renderTodas(); }
 
 async function cargarTodas(soloLectura) {
   if (soloLectura !== undefined) soloLecturaGobernanta = soloLectura;
   try {
-    const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/incidencias/`);
     if (r.status === 401) { logout(); return; }
     cache = await r.json();
     if (usuario.rol === "admin") poblarFiltroUsuario();
@@ -43,7 +43,7 @@ async function cargarResueltas() {
   const l = document.getElementById("resueltas-lista");
   avisoEnLista(l, "loading", tr("Cargando..."));
   try {
-    const r = await fetch(`${API}/api/incidencias/`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/incidencias/`);
     if (r.status === 401) { logout(); return; }
     cache = await r.json();
     const resueltas = cache.filter(i => i.estado === "resuelto");

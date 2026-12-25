@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -6,7 +6,9 @@ from pydantic import BaseModel
 from app.database import get_db
 from app.models.models import Usuario
 from app.acceso import apuntar_intento, olvidar_intentos
-from app.auth import HASH_FALSO, verify_password, create_access_token, get_current_user
+from app.auth import (
+    COOKIE_SESION, HASH_FALSO, create_access_token, get_current_user, poner_sesion, verify_password,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -19,6 +21,8 @@ class TokenResponse(BaseModel):
 
 @router.post("/login", response_model=TokenResponse)
 def login(
+    request: Request,
+    response: Response,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
@@ -40,6 +44,7 @@ def login(
 
     olvidar_intentos(db, identificador)
     token = create_access_token({"sub": str(user.id), "rol": user.rol})
+    poner_sesion(response, request, token)
 
     return {
         "access_token": token,
@@ -52,6 +57,11 @@ def login(
             "planta": user.planta,
         },
     }
+
+
+@router.post("/logout", status_code=204)
+def logout(response: Response):
+    response.delete_cookie(COOKIE_SESION)
 
 
 @router.get("/me")

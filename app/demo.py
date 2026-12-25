@@ -34,7 +34,8 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
 
-from app.auth import create_access_token
+from app.auth import create_access_token, poner_sesion
+from app.csp import MARCA_DEMO
 from app.database import demo_actual
 from app.fechas import ahora_utc
 from app.migrar import migrar
@@ -313,6 +314,11 @@ class DemoMiddleware:
             demo_actual.reset(marca)
 
 
+def _registro() -> Registro:
+    assert registro is not None, "preparar() se llama al arrancar en modo demo"
+    return registro
+
+
 def _demo_o_401() -> Demo:
     demo = demo_actual.get()
     if demo is None:
@@ -331,7 +337,7 @@ def _estado(demo: Demo) -> dict:
         habitaciones = db.query(Habitacion).filter(Habitacion.activa == True).order_by(Habitacion.orden)  # noqa: E712
         hab = habitaciones.filter(Habitacion.numero == HABITACION_HUESPED).first() or habitaciones.first()
         token = hab.token if hab else None
-    return {"activa": True, "quedan": registro.quedan(demo), "huesped": token, "invitacion": demo.invitacion}
+    return {"activa": True, "quedan": _registro().quedan(demo), "huesped": token, "invitacion": demo.invitacion}
 
 
 # ── Rutas ────────────────────────────────────────────────────────
@@ -351,7 +357,7 @@ def nueva(request: Request, response: Response, idioma: str = "es"):
     if anterior:
         registro.borrar(anterior)
     try:
-        demo = registro.nueva(idioma)
+        demo = _registro().nueva(idioma)
     except DemoLlena:
         raise HTTPException(status_code=503, detail="Hay demasiadas demos abiertas. Prueba en unos minutos.")
     _poner_cookie(response, request, demo)
@@ -365,14 +371,17 @@ def sigo():
 
 
 @router.post("/demo/perfil/{rol}")
-def entrar_como(rol: RolEnum):
+def entrar_como(rol: RolEnum, request: Request, response: Response):
     with _demo_o_401().sesiones() as db:
         u = db.query(Usuario).filter(Usuario.rol == rol).order_by(Usuario.id).first()
+        assert u is not None, "cada demo se crea con un usuario de cada perfil"
         if not u.activo:  # la han desactivado probando el panel de administración
             u.activo = True
             db.commit()
+        token = create_access_token({"sub": str(u.id), "rol": u.rol})
+        poner_sesion(response, request, token)
         return {
-            "access_token": create_access_token({"sub": str(u.id), "rol": u.rol}),
+            "access_token": token,
             "usuario": {"id": u.id, "nombre": u.nombre, "username": u.username, "rol": u.rol, "planta": u.planta},
         }
 
@@ -407,7 +416,7 @@ def _html(nombre: str, extra: str) -> str:
     html = (PWA / nombre).read_text(encoding="utf-8")
     html = re.sub(r'<script src="https://www\.gstatic\.com/firebasejs/[^"]+"></script>\s*', "", html)
     html = html.replace('<link rel="manifest" href="/manifest.json">', "")
-    html = html.replace("</head>", "<script>window.MODO_DEMO = true;</script>\n</head>", 1)
+    html = html.replace("</head>", f"<script>{MARCA_DEMO}</script>\n</head>", 1)
     return _con_version(html.replace("</body>", f'<script src="/static/demo/{extra}"></script>\n</body>', 1))
 
 
@@ -427,7 +436,7 @@ def panel():
 @router.get("/h/{token}")
 def huesped(request: Request, v: str = ""):
     """La página del huésped. Con ?v= (el QR) se abre la misma demo en otro dispositivo."""
-    invitada = registro.por_invitacion(v) if v else None
+    invitada = _registro().por_invitacion(v) if v else None
     if invitada is None and demo_actual.get() is None:
         return RedirectResponse("/")
     respuesta = HTMLResponse(_html("huesped.html", "huesped.js"), headers=SIN_CACHE)

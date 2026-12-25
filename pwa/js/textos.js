@@ -97,6 +97,7 @@ const TEXTOS = {
   "Planta (opcional)": ["Floor (optional)", "Andar (opcional)"],
   "1ª planta": ["1st floor", "1º andar"],
   "Crear usuario": ["Create user", "Criar usuário"],
+  "Origen no permitido": ["Origin not allowed", "Origem não permitida"],
   "Sin permisos.": ["You do not have permission.", "Sem permissão."],
   "Sin usuarios todavía.": ["No users yet.", "Ainda não há usuários."],
   "Nombre, usuario y contraseña son obligatorios.": ["Name, username and password are required.", "Nome, usuário e senha são obrigatórios."],

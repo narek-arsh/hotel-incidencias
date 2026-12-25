@@ -2,7 +2,8 @@
 recogerTextos();
 traducirPagina();
 
-let token = localStorage.getItem("hotel_token");
+// La sesión va en una cookie que este código no puede leer. Se borra el pase que guardaban versiones anteriores.
+localStorage.removeItem("hotel_token");
 let usuario = JSON.parse(localStorage.getItem("hotel_user") || "null");
 let tipoSel = null;
 let fotosNuevas = [];

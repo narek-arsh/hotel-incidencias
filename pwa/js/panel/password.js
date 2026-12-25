@@ -11,7 +11,7 @@ async function cambiarPw() {
   if (nueva.length < 6) { err.textContent = tr("Mínimo 6 caracteres."); err.style.display="block"; return; }
   try {
     const r = await fetch(`${API}/api/perfil/cambiar-password`, {
-      method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+      method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({password_actual:actual, password_nuevo:nueva})
     });
     const d = await r.json();

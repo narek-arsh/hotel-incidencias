@@ -6,7 +6,7 @@ async function cargarUsuarios() {
   const l = document.getElementById("usuarios-lista");
   l.innerHTML = `<div class="loading">${tr("Cargando...")}</div>`;
   try {
-    const r = await fetch(`${API}/api/admin/usuarios`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/admin/usuarios`);
     if (r.status === 401) { logout(); return; }
     if (r.status === 403) { l.innerHTML = `<div class="empty">${tr("Sin permisos.")}</div>`; return; }
     const data = await r.json();
@@ -17,10 +17,10 @@ async function cargarUsuarios() {
           <div style="font-weight:600;color:var(--ink);font-size:13px">${esc(u.nombre)}</div>
           <div style="font-size:11px;color:var(--slate);margin-top:2px">${esc(u.username)} · ${ROL_LABELS[u.rol]||u.rol}${u.planta ? ' · '+esc(u.planta) : ''}</div>
         </div>
-        <button type="button" data-nombre="${esc(u.nombre)}" onclick="abrirResetUsuario(${u.id}, this.dataset.nombre)" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;color:var(--slate);cursor:pointer">${tr("Contraseña")}</button>
+        <button type="button" data-nombre="${esc(u.nombre)}" data-click="abrirResetUsuario" data-args="${u.id}|$data.nombre" style="background:none;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;color:var(--slate);cursor:pointer">${tr("Contraseña")}</button>
         <label class="toggle">
-          <input type="checkbox" ${u.activo?'checked':''} onchange="toggleUsuario(${u.id}, ${u.activo})">
-          <span class="track" style="background:${u.activo?'var(--emerald)':'#ccc'}" onclick="this.previousElementSibling.dispatchEvent(new Event('change'))"></span>
+          <input type="checkbox" ${u.activo?'checked':''} data-change="toggleUsuario" data-args="${u.id}|${u.activo}">
+          <span class="track" style="background:${u.activo?'var(--emerald)':'#ccc'}" data-click="alternarAnterior" data-args="$el"></span>
           <span class="knob" style="left:${u.activo?'18px':'2px'}"></span>
         </label>
       </div>
@@ -30,7 +30,7 @@ async function cargarUsuarios() {
 
 async function toggleUsuario(uid, activoActual) {
   const r = await fetch(`${API}/api/admin/usuarios/${uid}`, {
-    method:"PATCH", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+    method:"PATCH", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({activo: !activoActual})
   });
   if (r.ok) cargarUsuarios();
@@ -53,7 +53,7 @@ async function resetUsuarioPw() {
   if (!nueva || nueva !== conf) { err.textContent = tr("Las contraseñas no coinciden."); err.style.display = "block"; return; }
   if (nueva.length < 6) { err.textContent = tr("Mínimo 6 caracteres."); err.style.display = "block"; return; }
   const r = await fetch(`${API}/api/admin/usuarios/${usuarioParaResetId}`, {
-    method:"PATCH", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+    method:"PATCH", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({password: nueva})
   });
   if (r.ok) { closeSheet("sheet-reset-usuario"); }
@@ -63,7 +63,7 @@ async function resetUsuarioPw() {
 async function cargarUsoAlmacenamiento() {
   const banner = document.getElementById("storage-banner");
   try {
-    const r = await fetch(`${API}/api/fotos/sistema/uso-almacenamiento`, {headers:{"Authorization":`Bearer ${token}`}});
+    const r = await fetch(`${API}/api/fotos/sistema/uso-almacenamiento`);
     if (!r.ok) { banner.style.display = "none"; return; }
     const d = await r.json();
     const pct = d.porcentaje_usado;
@@ -99,7 +99,7 @@ async function crearUsuario() {
   if (!nombre || !username || !password) { err.textContent = tr("Nombre, usuario y contraseña son obligatorios."); err.style.display = "block"; return; }
   if (password.length < 6) { err.textContent = tr("La contraseña debe tener al menos 6 caracteres."); err.style.display = "block"; return; }
   const r = await fetch(`${API}/api/admin/usuarios`, {
-    method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+    method:"POST", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ nombre, username, password, rol, planta: planta || null })
   });
   if (r.ok) {

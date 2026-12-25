@@ -17,7 +17,7 @@ function renderFotosGridHuesped(tipo) {
   const btn = document.getElementById(tipo === 'mant' ? 'btn-add-foto-mant' : 'btn-add-foto-limp');
   grid.innerHTML = arr.map((f, i) => {
     const url = URL.createObjectURL(f);
-    return `<div class="foto-thumb"><img src="${url}"><button type="button" class="foto-del" onclick="quitarFoto('${tipo}',${i})">×</button></div>`;
+    return `<div class="foto-thumb"><img src="${url}"><button type="button" class="foto-del" data-click="quitarFoto" data-args="${esc(tipo)}|${i}">×</button></div>`;
   }).join('');
   if (btn) btn.style.display = arr.length >= 3 ? 'none' : 'block';
 }

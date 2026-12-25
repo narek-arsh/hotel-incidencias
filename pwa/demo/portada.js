@@ -64,7 +64,6 @@ async function conCuidado(tarea) {
 // ── Dentro ───────────────────────────────────────────────────
 async function abrirPersonal() {
   const d = await pedir(`/demo/perfil/${rol}`, "POST");
-  localStorage.setItem("hotel_token", d.access_token);
   localStorage.setItem("hotel_user", JSON.stringify(d.usuario));
   abrirMarco("marco-personal", "/panel");
 }

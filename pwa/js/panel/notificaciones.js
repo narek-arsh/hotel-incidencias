@@ -60,7 +60,7 @@ async function toggleNotificaciones() {
     try {
       await fetch(`${API}/api/notificaciones/registrar-token`, {
         method: "DELETE",
-        headers: {"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+        headers: {"Content-Type":"application/json"},
         body: JSON.stringify({token: notifToken})
       });
     } catch {}
@@ -86,7 +86,7 @@ async function toggleNotificaciones() {
 
     await fetch(`${API}/api/notificaciones/registrar-token`, {
       method: "POST",
-      headers: {"Content-Type":"application/json","Authorization":`Bearer ${token}`},
+      headers: {"Content-Type":"application/json"},
       body: JSON.stringify({token: fcmToken})
     });
 

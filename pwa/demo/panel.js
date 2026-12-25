@@ -2,7 +2,7 @@
 
 document.head.insertAdjacentHTML("beforeend", `<style>
   #sheet-perfil .field, #sheet-perfil .btn, #sheet-perfil .section-label ~ .section-label,
-  [onclick^="abrirResetUsuario"], .topbar-action[onclick="logout()"] { display: none !important; }
+  [data-click="abrirResetUsuario"], .topbar-action[data-click="logout"] { display: none !important; }
 </style>`);
 document.getElementById("nu-password").closest(".field").style.display = "none";
 

@@ -48,7 +48,7 @@ function applyTranslations() {
   document.getElementById('lbl-notas-limp').childNodes[0].textContent = t('notas_mant') + ' ';
   document.getElementById('f-notas-limp').placeholder = t('notas_placeholder');
   // Back buttons
-  document.querySelectorAll('.btn-secondary[onclick="goBack()"]').forEach(b => b.textContent = t('volver'));
+  document.querySelectorAll('.btn-secondary[data-click="goBack"]').forEach(b => b.textContent = t('volver'));
 
   document.getElementById('lbl-bienvenida').textContent = t('bienvenida');
   document.getElementById('lbl-bienvenida-desc').textContent = t('bienvenida_desc');

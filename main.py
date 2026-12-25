@@ -6,6 +6,7 @@ from app.config import MODO_DEMO
 from app.database import SessionLocal, engine
 from app.routers import auth, incidencias, admin, websocket, fotos, perfil, notificaciones, huesped
 from app.auth import hash_password
+from app.csp import cabeceras_de_seguridad
 from app.latido import latir
 from app.migrar import migrar
 from app.models.models import Usuario, RolEnum
@@ -50,9 +51,9 @@ async def al_arrancar(_app: FastAPI):
         init_firebase()
         crear_admin_inicial()
         tareas = [latir()]
-    tareas = [asyncio.create_task(t) for t in tareas]
+    en_marcha = [asyncio.create_task(t) for t in tareas]
     yield
-    for tarea in tareas:
+    for tarea in en_marcha:
         tarea.cancel()
 
 
@@ -68,6 +69,8 @@ ALLOWED_ORIGINS = [
         "http://localhost:8000"
     ).split(",") if o.strip()
 ]
+
+app.middleware("http")(cabeceras_de_seguridad)
 
 app.add_middleware(
     CORSMiddleware,

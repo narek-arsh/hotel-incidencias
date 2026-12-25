@@ -95,7 +95,9 @@ def entrar(username, password=CLAVE):
 
 
 def cabecera(username):
-    return {"Authorization": "Bearer " + entrar(username).json()["access_token"]}
+    token = entrar(username).json()["access_token"]
+    client.cookies.clear()  # las pruebas de la API van solo con la cabecera
+    return {"Authorization": "Bearer " + token}
 
 
 class Base(unittest.TestCase):
@@ -111,6 +113,7 @@ class Base(unittest.TestCase):
         cls.limpia = cabecera("limpia")
 
     def setUp(self):
+        client.cookies.clear()  # ninguna sesión heredada de otra prueba
         db = SessionLocal()
         db.query(PeticionHuesped).delete()
         db.query(IntentoAcceso).delete()
